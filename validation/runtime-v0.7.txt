@@ -1,0 +1,48 @@
+Flight Studio v0.7 • Linux x86_64 / Python 3.12
+41 passed, 1 warning in 63.75s (0:01:03)
+6 passed, 1 warning in 9.96s
+Browser workflow • Chromium with WebGL software rendering • 1.12 m AeroScout variant
+Reference · edits create a copy
+[[0, 'wing_root'], [1, '1']]
+PASS 18 NeuralFoil combinations
+3D updated
+Saved locally
+Built · simulator launched
+Engineering / browser_11
+
+Sea level · 14 m/s · 360 VLM panels · neutral controls
+
+STALL
+6.76 m/s
+MAX SPEED
+40.5 m/s
+BEST L/D
+12.71
+STATIC MARGIN
+14.9%
+STATIC THRUST
+8.62 N
+THRUST / WEIGHT
+1.12
+NEUTRAL POINT
+355.4 mm
+TRIM ELEVATOR
+-0.08°
+
+Preliminary estimates. Static thrust and level speed assume rated shaft power, clean drag and no trim 
+Reference · edits create a copy
+3D updated
+Saved locally
+Build & Fly • Godot with headless testing flags
+READY studio_browser_11 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Takeoff 720.0 steps, AGL 12.7351262044294 m, position [-0.32842954607252, 12.7351262044294, -64.4632970639744]
+Switched to studio_browser_7 span 1.12 m
+PASS / studio_browser_11 / orientation, CG, controls, pause, reset, takeoff, handover
+Reference resolution • 1.13 m AeroScout variant
+READY studio_test7 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Takeoff 720.0 steps, AGL 12.7390639298631 m, position [-0.31753125698184, 12.7390639298631, -64.4504593891885]
+Switched to aeroscout_s2 span 1.095 m
+PASS / studio_test7 / orientation, CG, controls, pause, reset, takeoff, handover

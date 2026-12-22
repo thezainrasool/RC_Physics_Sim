@@ -1,0 +1,14 @@
+rascal  |  v0.3   •   sea level, preliminary
+Wing section naca2412
+Mass 6.577 kg   Area 0.98209 m²   MAC 0.35453 m
+CG 30.00% MAC, 129.44 mm aft of root LE
+VLM 3240 panels (30 × 12 per section)
+Clp -0.51700   Cmq -13.53370   Cnr -0.11044
+Estimated stall 9.11 m/s at 15.0 deg, CLmax 1.293
+Static margin near zero alpha 29.8% MAC (VLM alone 16.7%)
+Best clean L/D 18.38 at 15.54 m/s
+Approximate trim at 14.00 m/s, alpha 2.72 deg, elevator -2.22 deg
+Trim includes axial thrust offset, without checking available power.
+Stall and best glide use neutral controls. Post-stall forces are approximate.
+Large static margin. Check elevator authority.
+Balanced battery x = 0.45789 m

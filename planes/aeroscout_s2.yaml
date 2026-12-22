@@ -1,0 +1,61 @@
+# HBZ38000. Span, length and total masses from manual p.3.
+# Other dimensions, section, motor output and mass split are estimates.
+name: aeroscout_s2
+wing:
+  airfoil: naca2412
+  span: 1.095
+  root_chord: 0.235
+  tip_chord: 0.17
+  sweep_le_deg: 3
+  dihedral_deg: 4
+  twist_tip_deg: -1
+  incidence_deg: 2
+  position_le: [0.26, 0, 0.06]
+  aileron: {span_start: 0.45, span_end: 0.95, chord_frac: 0.23, max_deflection_deg: 20}
+htail:
+  airfoil: naca0009
+  span: 0.41
+  root_chord: 0.135
+  tip_chord: 0.075
+  sweep_le_deg: 10.77145416  # near-straight elevator hinge
+  position_le: [0.732, 0, 0.025]
+  elevator: {chord_frac: 0.35, max_deflection_deg: 22}
+vtail:
+  airfoil: naca0009
+  height: 0.155
+  root_chord: 0.16
+  tip_chord: 0.075
+  sweep_le_deg: 24
+  position_le: [0.705, 0, 0.027]
+  rudder: {chord_frac: 0.36, max_deflection_deg: 25}
+fuselage:
+  length: 0.867
+  max_width: 0.095
+  max_height: 0.115
+  nose_position: [0, 0, 0]
+propulsion:
+  motor_power_w: 180
+  prop_diameter_m: 0.1524
+  prop_pitch_m: 0.1016
+  layout: pusher
+  curve: apc_6x4e  # fitted proxy, not the factory propeller
+  prop_mass_kg: 0.008
+  position: [0.535, 0, 0.115]
+components:
+  - {name: airframe, mass: 0.36, distributed: true}
+  - {name: motor, mass: 0.04, position: [0.46, 0, 0.115]}
+  - {name: battery, size_m: [0.105, 0.034, 0.025], mass: 0.176, position: [0.15, 0, 0]}
+  - {name: electronics, mass: 0.046, position: [0.235, 0, 0]}
+  - {name: servos, mass: 0.026, position: [0.36, 0, 0.02]}
+  - {name: gear, mass: 0.08, position: [0.30, 0, -0.065]}
+  - {name: canopy_and_mounts, mass: 0.06, position: [0.19, 0, 0.035]}
+balance: {component: battery, fraction_mac: 0.25, limits_m: [0.05, 0.26]}
+landing_gear:
+  type: tricycle
+  points: {nose: [0.115, 0, -0.12], left: [0.39, -0.14, -0.12], right: [0.39, 0.14, -0.12]}
+colors: {primary: "#EEEEEE", accent: "#E45423"}
+analysis:
+  spanwise: 30
+  chordwise: 12
+  wake_core_mac: 0.02
+  speeds_mps: [5, 7, 9, 11, 14, 18, 22, 26, 30]

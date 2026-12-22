@@ -1,0 +1,45 @@
+RC Flight Simulator 0.4 / Linux x86_64 / Python 3.12.16 / JSBSim 1.3.3
+Python suite (one third-party pytest deprecation warning)
+26 passed, 1 warning in 139.63s (0:02:19)
+
+Godot real-time headless demo checks
+READY aeroscout_s2 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+takeoff / 720.0 steps, 6.012 s wall, 336 updates, 12.7323127181213 m AGL, 21.5483278882929 m/s
+cruise / 2160.0 steps, 18.059 s wall, 974 updates, 29.9211623175552 m AGL, 14.1468295612955 m/s
+landing / 4920.0 steps, 41.221 s wall, 2211 updates, 0.13991995385458 m AGL, 0.00000000637183 m/s
+loop / 720.0 steps, 6.076 s wall, 318 updates, 34.963769490713 m AGL, 21.9614989164341 m/s
+barrel_roll / 1200.0 steps, 10.144 s wall, 493 updates, 34.9410223680027 m AGL, 18.373492067695 m/s
+PASS / all five live AeroScout cases
+
+Headless smoke checks in order (30 FPS limit, 120 FPS limit, Rascal 60 FPS limit)
+READY aeroscout_s2 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Takeoff 720.0 steps, AGL 12.7323127181213 m, position [-0.36553479910026, 12.7323127181213, -64.4124175505247]
+Switched to rascal span 2.794 m
+PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+READY aeroscout_s2 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Takeoff 720.0 steps, AGL 12.7323127181213 m, position [-0.36553479910026, 12.7323127181213, -64.4124175505247]
+Switched to rascal span 2.794 m
+PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+READY rascal 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Takeoff 720.0 steps, AGL 14.9284404246055 m, position [-3.2360745379956, 14.9284404246055, -69.6952107718925]
+Switched to aeroscout_s2 span 1.095 m
+PASS / rascal / orientation, CG, controls, pause, reset, takeoff, handover
+
+Godot rendered smoke check on virtual X11
+READY aeroscout_s2 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Takeoff 720.0 steps, AGL 12.7323127181213 m, position [-0.36553479910026, 12.7323127181213, -64.4124175505247]
+Switched to rascal span 2.794 m
+PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover

@@ -1,0 +1,41 @@
+# Comparative Rascal 110 case. Span, area, length from SIG manual.
+# Loaded mass and tail areas follow the external model. Other quantities estimated.
+name: rascal
+wing:
+  airfoil: naca2412
+  span: 2.794
+  root_chord: 0.408
+  tip_chord: 0.295
+  sweep_le_deg: 2
+  dihedral_deg: 2
+  incidence_deg: 1
+  twist_tip_deg: -1
+  position_le: [0.48, 0, 0.13]
+  aileron: {span_start: 0.55, span_end: 0.94, chord_frac: 0.22, max_deflection_deg: 20}
+htail:
+  airfoil: naca0010
+  span: 0.84
+  root_chord: 0.23
+  tip_chord: 0.144
+  sweep_le_deg: 8
+  position_le: [1.53, 0, 0.025]
+  elevator: {chord_frac: 0.3, max_deflection_deg: 20}
+vtail:
+  airfoil: naca0010
+  height: 0.39
+  root_chord: 0.34
+  tip_chord: 0.165
+  sweep_le_deg: 22
+  position_le: [1.5, 0, 0.033]
+  rudder: {chord_frac: 0.35, max_deflection_deg: 25}
+fuselage: {length: 1.924, max_width: 0.185, max_height: 0.26, nose_position: [0, 0, 0]}
+propulsion: {motor_power_w: 2207, prop_diameter_m: 0.4572, prop_pitch_m: 0.2032, position: [0, 0, 0]}
+components:
+  - {name: motor, mass: 1, position: [0.08, 0, 0]}
+  - {name: battery, mass: 1.677, position: [0.35, 0, 0]}
+  - {name: gear, mass: 0.4, position: [0.5, 0, -0.18]}
+  - {name: airframe, mass: 3.5, distributed: true}
+balance: {component: battery, fraction_mac: 0.30, limits_m: [0.01, 0.75]}
+landing_gear:
+  type: taildragger
+  points: {tail: [1.78, 0, -0.12], left: [0.46, -0.33, -0.38], right: [0.46, 0.33, -0.38]}

@@ -1,0 +1,46 @@
+{
+  "takeoff": {
+    "passed": true,
+    "final_altitude_m": 12.692251175536141,
+    "final_speed_mps": 21.530680306459974,
+    "peak_altitude_m": 12.692251175536141,
+    "liftoff_mps": 11.62400754889792
+  },
+  "landing": {
+    "passed": true,
+    "final_altitude_m": 0.1399199538545808,
+    "final_speed_mps": 6.019222469500854e-09,
+    "peak_altitude_m": 6.000001178951179,
+    "touchdown_mps": 11.94127917082743,
+    "sink_mps": 0.32078128643531834,
+    "touchdown_s": 5.033333333333333
+  },
+  "cruise": {
+    "passed": true,
+    "final_altitude_m": 29.921175674065797,
+    "final_speed_mps": 14.146885539071192,
+    "peak_altitude_m": 30.160841701955547,
+    "altitude_error_m": 0.16084170195554748,
+    "mean_speed_mps": 14.156372000507838
+  },
+  "loop": {
+    "passed": true,
+    "final_altitude_m": 34.96367107987184,
+    "final_speed_mps": 21.957975695508733,
+    "peak_altitude_m": 49.713541066183495,
+    "rotation_deg": 357.61571291035534,
+    "exit_heading_deg": 1.028702352840044,
+    "exit_bank_deg": -0.4368832774818698,
+    "lateral_extent_m": 1.0071799427559447
+  },
+  "barrel_roll": {
+    "passed": true,
+    "final_altitude_m": 34.94113626840269,
+    "final_speed_mps": 18.3754340700641,
+    "peak_altitude_m": 49.38366304878629,
+    "rotation_deg": 361.49684484887047,
+    "exit_heading_deg": -0.23445020234513206,
+    "exit_bank_deg": 1.4968448488707553,
+    "lateral_extent_m": 35.803030266713506
+  }
+}

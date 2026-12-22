@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Flight Studio · RC 0.7</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #edf1f3;
+      color: #183346;
+      font:
+        14px system-ui,
+        Arial,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    .bar,
+    .row,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header {
+      background: #102937;
+      color: white;
+      padding: 15px 22px;
+      gap: 14px;
+    }
+    header b {
+      font-size: 19px;
+      letter-spacing: -0.6px;
+    }
+    header small {
+      color: #85e3ce;
+    }
+    button,
+    select,
+    input {
+      border: 1px solid #cbd6dc;
+      border-radius: 6px;
+      background: white;
+      font: inherit;
+      color: inherit;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    .active {
+      background: #e0f4ef;
+      color: #006453;
+      border-color: #3bb398;
+    }
+    header button,
+    header select {
+      background: #223e50;
+      border-color: #455f70;
+      color: white;
+    }
+    button.primary {
+      background: #76e0c1;
+      color: #113f38;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    button:disabled {
+      opacity: 0.46;
+      cursor: wait;
+    }
+    .push {
+      margin-left: auto;
+    }
+    .bar {
+      padding: 11px 22px;
+      background: white;
+      border-bottom: 1px solid #ccd7dc;
+    }
+    .bar input {
+      width: 175px;
+    }
+    input,
+    select {
+      min-height: 32px;
+    }
+    input[type="checkbox"] {
+      min-height: 0;
+    }
+    header select {
+      height: 40px;
+      padding: 2px 8px;
+    }
+    select {
+      padding: 2px 8px !important;
+      height: 36px;
+    }
+    #controls input {
+      min-height: 0;
+    }
+    .bar small {
+      margin-right: 6px;
+    }
+    small,
+    h3 {
+      font-size: 11px;
+      letter-spacing: 1.25px;
+      font-weight: 750;
+      text-transform: uppercase;
+      color: #567181;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 326px 1fr;
+      gap: 14px;
+      padding: 14px;
+      height: calc(100dvh - 125px);
+      min-height: 630px;
+    }
+    aside,
+    article,
+    .box,
+    iframe {
+      background: white;
+      border: 1px solid #d3dde2;
+      border-radius: 11px;
+      overflow: auto;
+    }
+    aside {
+      padding: 16px;
+    }
+    nav {
+      gap: 5px;
+    }
+    nav button {
+      font-size: 13px;
+      padding: 7px 9px;
+    }
+    h3 {
+      margin: 21px 0 11px;
+      color: #087364;
+    }
+    h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    label.line {
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 13px;
+    }
+    .line input,
+    .line select {
+      width: 113px;
+      padding: 6px 8px;
+    }
+    .vec {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin: 6px 0 10px;
+    }
+    .vec input {
+      width: 100%;
+      padding: 7px;
+    }
+    .hint,
+    p {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #587181;
+    }
+    #view {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 12px;
+      min-width: 0;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 350px;
+    }
+    .box,
+    article {
+      padding: 17px;
+    }
+    #stats,
+    .cards,
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .metric {
+      border-left: 2px solid #b8ddd7;
+      padding-left: 11px;
+    }
+    .metric b {
+      display: block;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.6px;
+      margin-top: 4px;
+    }
+    .track {
+      position: relative;
+      margin: 16px 0 8px;
+      height: 9px;
+      background: linear-gradient(
+        to right,
+        #e1e8ec 20%,
+        #ace1d3 20% 35%,
+        #e1e8ec 35%
+      );
+      border-radius: 6px;
+    }
+    .track i {
+      position: absolute;
+      background: #173a52;
+      width: 4px;
+      height: 19px;
+      top: -5px;
+    }
+    .track i + i {
+      background: #e07434;
+    }
+    .charts {
+      grid-template-columns: 1fr 1fr;
+      margin: 18px 0;
+    }
+    .chart {
+      border: 1px solid #dce5ea;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .chart svg {
+      width: 100%;
+      display: block;
+    }
+    .chart text {
+      font: 11px system-ui;
+      fill: #57717e;
+    }
+    pre {
+      white-space: pre-wrap;
+      font-size: 12px;
+      line-height: 1.6;
+      background: #f2f6f7;
+      padding: 14px;
+    }
+    #status {
+      font-size: 13px;
+      color: #056a59;
+      max-width: 46vw;
+      overflow-wrap: anywhere;
+    }
+    .warn,
+    #status.error {
+      color: #954421;
+    }
+    .warn {
+      padding: 9px;
+      background: #fff2df;
+      border-radius: 6px;
+      margin: 9px 0;
+    }
+    input:focus,
+    select:focus {
+      outline: 2px solid #3da68f;
+    }
+    input[type="file"] {
+      width: 100%;
+      font-size: 12px;
+    }
+    .row select {
+      max-width: 100%;
+    }
+    input[type="checkbox"] {
+      accent-color: #087364;
+    }
+    details {
+      margin: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #busy {
+      margin: 0;
+      accent-color: #0b8574;
+      width: 100%;
+      height: 6px;
+    }
+    body.working {
+      cursor: progress;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 280px 1fr;
+        height: auto;
+      }
+      #stats,
+      .cards {
+        grid-template-columns: 1fr 1fr;
+      }
+      .charts {
+        grid-template-columns: 1fr;
+      }
+      iframe {
+        height: 470px;
+      }
+      #view {
+        display: block;
+      }
+      .box {
+        margin-top: 10px;
+      }
+    }
+    @media (max-width: 690px) {
+      main {
+        display: flex;
+        flex-direction: column;
+      }
+      aside {
+        max-height: 420px;
+      }
+      .push {
+        margin-left: 0;
+      }
+      #status {
+        max-width: 100%;
+      }
+    }
+    select {
+      appearance: none;
+      line-height: 1.25;
+      font-family: Arial, sans-serif;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #869eab 50%),
+        linear-gradient(135deg, #869eab 50%, transparent 50%);
+      background-position:
+        calc(100% - 14px) 50%,
+        calc(100% - 9px) 50%;
+      background-size: 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 27px !important;
+    }
+    header select {
+      width: 220px;
+    }
+  </style>
+  <header>
+    <svg width="31" height="31" viewBox="0 0 32 32">
+      <path
+        fill="#76e0c1"
+        d="M15 1h2l2 11 13 7v3l-13-3-1 8 4 2v2l-6-1-6 1v-2l4-2-1-8-13 3v-3l13-7z"
+      /></svg
+    ><b>Flight Studio</b><small>0.7</small
+    ><select id="library" aria-label="Open aircraft"></select
+    ><button id="new">New</button><button id="copy">Duplicate</button
+    ><button class="push" id="save">Save</button
+    ><button id="preview">Update 3D</button><button id="build">Analyze</button
+    ><button class="primary" id="fly">Build &amp; Fly ↗</button>
+  </header>
+  <div class="bar">
+    <small>Design</small
+    ><input id="name" aria-label="Design name" maxlength="32" /><button
+      class="active"
+      id="model"
+    >
+      Model</button
+    ><button id="analysis">Engineering</button>
+    <div id="status" role="status" class="push">Loading aircraft…</div>
+  </div>
+  <progress id="busy" hidden></progress>
+  <main>
+    <aside>
+      <nav></nav>
+      <div id="form"></div>
+    </aside>
+    <div id="view">
+      <iframe title="Aircraft model" sandbox="allow-scripts"></iframe>
+      <div class="box">
+        <div id="stats"></div>
+        <div id="balance"></div>
+      </div>
+    </div>
+    <article hidden></article>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      el = (tag, text) => {
+        let n = document.createElement(tag);
+        if (text != null) n.textContent = text;
+        return n;
+      };
+    let db,
+      doc,
+      p,
+      tab = "Wing",
+      source,
+      dirty = false,
+      built = false,
+      working = false;
+    const tabs = ["Wing", "Tail", "Body", "Power", "Mass & CG", "Analysis"];
+    const fmt = (n, k = 2) => (n == null ? "—" : Number(n).toFixed(k));
+    function status(t, bad = false) {
+      $("#status").textContent = t;
+      $("#status").classList.toggle("error", bad);
+    }
+    async function api(action, obj = {}) {
+      const res = await fetch("/" + action, {
+        method: "POST",
+        headers: {
+          "X-Studio": "SESSION_TOKEN",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(obj),
+      });
+      const data = await res.json();
+      if (!res.ok) throw Error(data.error);
+      return data;
+    }
+    function page(eng) {
+      $("#view").hidden = eng;
+      $("article").hidden = !eng;
+      $("#analysis").classList.toggle("active", eng);
+      $("#model").classList.toggle("active", !eng);
+    }
+    function change() {
+      dirty = true;
+      built = false;
+      status("Edited · Update 3D or analyze");
+      $("article").textContent =
+        "Design changed. Select Analyze to recalculate performance.";
+      $("#stats").textContent = "Preview out of date";
+      $("#balance").textContent = "";
+      $("iframe").style.opacity = 0.55;
+    }
+    function menu() {
+      $("#library").replaceChildren();
+      for (const key in db)
+        $("#library").add(
+          new Option(
+            key === "aeroscout_s2"
+              ? "AeroScout S 2  ·  reference"
+              : key === "rascal"
+                ? "Rascal 110  ·  reference"
+                : key.slice(7),
+            key,
+          ),
+        );
+      $("#library").value = source;
+    }
+    function unique(base) {
+      let n = base.slice(0, 26),
+        i = 1;
+      while (db["studio_" + n]) n = base.slice(0, 26) + "_" + i++;
+      return n;
+    }
+    async function openDesign(key) {
+      source = key;
+      doc = structuredClone(db[key]);
+      p = doc.plane;
+      p.analysis ??= { spanwise: 30, chordwise: 12 };
+      p.propulsion.layout ??= "tractor";
+      p.propulsion.curve ??= "generic";
+      p.propulsion.prop_mass_kg ??= 0.008;
+      p.colors ??= { primary: "#eeeeee", accent: "#e45423" };
+      p.wing.twist_tip_deg ??= 0;
+      $("#name").value = key.startsWith("studio_")
+        ? key.slice(7)
+        : unique(key + "_01");
+      dirty = false;
+      built = false;
+      page(false);
+      menu();
+      editor();
+      $("article").textContent =
+        "Select Analyze to compute the aerodynamic tables.";
+      $("iframe").srcdoc = "";
+      $("#stats").replaceChildren();
+      $("#balance").replaceChildren();
+      await run(key.startsWith("studio_") ? "preview" : "reference");
+    }
+    function editor() {
+      const f = $("#form");
+      f.replaceChildren();
+      document
+        .querySelectorAll("nav button")
+        .forEach((n) => n.classList.toggle("active", n.textContent === tab));
+      const title = (t) => f.append(el("h3", t)),
+        hint = (t) => f.append(el("p", t));
+      function field(o, k, t, options) {
+        let l = el("label", t),
+          x = el(options ? "select" : "input");
+        l.className = "line";
+        if (options) for (const a of options) x.add(new Option(a, a));
+        else {
+          x.type =
+            typeof o[k] === "number"
+              ? "number"
+              : k === "primary" || k === "accent"
+                ? "color"
+                : "text";
+          if (x.type === "number") x.step = "any";
+        }
+        x.value = o[k];
+        x.oninput = () => {
+          o[k] = x.type === "number" ? x.valueAsNumber : x.value;
+          change();
+        };
+        l.append(x);
+        f.append(l);
+      }
+      function vec(v, t) {
+        let l = el("div", t);
+        l.className = "hint";
+        f.append(l);
+        let r = el("div");
+        r.className = "vec";
+        v.forEach((a, i) => {
+          let x = el("input");
+          x.type = "number";
+          x.step = "any";
+          x.value = a;
+          x.setAttribute("aria-label", t + " " + "XYZ"[i]);
+          x.oninput = () => {
+            v[i] = x.valueAsNumber;
+            change();
+          };
+          r.append(x);
+        });
+        f.append(r);
+      }
+      function surface(k, t, c) {
+        const w = p[k];
+        title(t);
+        field(w, "airfoil", "Airfoil");
+        hint(
+          "Enter naca2412, another four-digit NACA profile or load a Selig .dat file.",
+        );
+        const x = el("input");
+        x.type = "file";
+        x.accept = ".dat";
+        x.onchange = async () => {
+          if (!x.files.length) return;
+          doc.foils[k] = await x.files[0].text();
+          w.airfoil = k + ".dat";
+          change();
+          editor();
+        };
+        f.append(x);
+        for (const [key, label] of Object.entries({
+          span: "Span · m",
+          height: "Height · m",
+          root_chord: "Root chord · m",
+          tip_chord: "Tip chord · m",
+          sweep_le_deg: "Sweep · °",
+          dihedral_deg: "Dihedral · °",
+          incidence_deg: "Incidence · °",
+          twist_tip_deg: "Tip twist · °",
+        }))
+          if (key in w) field(w, key, label);
+        vec(w.position_le, "Leading edge · X / Y / Z in m");
+        title(c);
+        for (const [a, label] of Object.entries({
+          span_start: "Start fraction",
+          span_end: "End fraction",
+          chord_frac: "Chord fraction",
+          max_deflection_deg: "Travel · ±°",
+        }))
+          if (a in w[c]) field(w[c], a, label);
+      }
+      if (tab === "Wing") surface("wing", "Main wing", "aileron");
+      if (tab === "Tail") {
+        surface("htail", "Horizontal tail", "elevator");
+        surface("vtail", "Vertical tail", "rudder");
+      }
+      if (tab === "Body") {
+        title("Fuselage");
+        for (const a of ["length", "max_width", "max_height"])
+          field(p.fuselage, a, a.replace("_", " ") + " · m");
+        vec(p.fuselage.nose_position, "Nose · X / Y / Z in m");
+        title("Finish");
+        field(p.colors, "primary", "Base");
+        field(p.colors, "accent", "Accent");
+        title("Gear · " + p.landing_gear.type);
+        for (const [k, v] of Object.entries(p.landing_gear.points))
+          vec(v, k + " · m");
+      }
+      if (tab === "Power") {
+        title("Motor & propeller");
+        let e = p.propulsion;
+        field(e, "layout", "Layout", ["tractor", "pusher"]);
+        field(e, "curve", "Curve", ["generic", "apc_6x4e"]);
+        hint("Select generic for sizes other than 6 × 4 inches.");
+        field(e, "motor_power_w", "Shaft power · W");
+        field(e, "prop_diameter_m", "Diameter · m");
+        field(e, "prop_pitch_m", "Pitch · m");
+        field(e, "prop_mass_kg", "Prop inertia mass · kg");
+        vec(e.position, "Prop center · m");
+        hint(
+          "Set motor and battery masses separately under Mass & CG. Include prop weight in the component masses.",
+        );
+      }
+      if (tab === "Mass & CG") {
+        title("Balance");
+        let l = el("label", "Automatic balance "),
+          x = el("input");
+        x.type = "checkbox";
+        x.checked = !!p.balance;
+        x.onchange = () => {
+          if (x.checked)
+            p.balance = doc.lastBalance || {
+              component: "battery",
+              fraction_mac: 0.25,
+              limits_m: [0, p.fuselage.length],
+            };
+          else {
+            doc.lastBalance = p.balance;
+            delete p.balance;
+          }
+          change();
+          editor();
+        };
+        l.append(x);
+        f.append(l);
+        if (p.balance) {
+          field(
+            p.balance,
+            "component",
+            "Move",
+            p.components.filter((c) => !c.distributed).map((c) => c.name),
+          );
+          field(p.balance, "fraction_mac", "Target MAC fraction");
+          vec(p.balance.limits_m, "Travel limits · min / max in m");
+          hint(
+            "The solver overrides this component’s X position. Disable to use manual positions.",
+          );
+        }
+        hint(
+          "Coordinates in metres from the nose datum. X aft, Y right, Z up.",
+        );
+        p.components.forEach((c, i) => {
+          title(c.name);
+          field(c, "mass", "Mass · kg");
+          if (c.position) vec(c.position, "X / Y / Z");
+          if (c.size_m) vec(c.size_m, "Box dimensions · m");
+          if (c.name.startsWith("payload_")) {
+            let b = el("button", "Remove");
+            b.onclick = () => {
+              p.components.splice(i, 1);
+              change();
+              editor();
+            };
+            f.append(b);
+          }
+        });
+        let b = el("button", "+ Add payload");
+        b.onclick = () => {
+          p.components.push({
+            name: "payload_" + Date.now().toString().slice(-6),
+            mass: 0.02,
+            position: [0.2, 0, 0],
+          });
+          change();
+          editor();
+        };
+        f.append(b);
+      }
+      if (tab === "Analysis") {
+        title("Solver");
+        field(doc, "speed", "Analysis speed · m/s");
+        field(p.analysis, "spanwise", "Spanwise panels");
+        field(p.analysis, "chordwise", "Chordwise panels");
+        hint(
+          "Subdivisions per segment. Limit 480 panels per segment. Use 30 × 12 for the reference mesh. Coarser meshes run faster.",
+        );
+        title("Test conditions");
+        hint(
+          "Sea level, neutral controls. Choose flight weather with F2 in the simulator. The NeuralFoil section plots use the speed and station selected in Engineering.",
+        );
+      }
+    }
+    function metric(label, value) {
+      let n = el("div");
+      n.className = "metric";
+      n.append(el("small", label), el("b", value));
+      return n;
+    }
+    function model(r) {
+      let m = r.m;
+      if (r.html) {
+        $("iframe").srcdoc = r.html
+          .replace(
+            "</style>",
+            `main{display:block}aside{display:none}section{height:100dvh}section footer{color:#274354}nav{top:14px;left:14px}button{font-size:12px;padding:7px 10px}#controls{position:absolute;bottom:10px;right:12px;max-width:270px;background:#ffffffee;border-radius:8px;padding:9px 12px;margin:0}#controls label{margin:4px}#controls summary{font-size:13px}#controls input{margin:3px}</style>`,
+          )
+          .replace(
+            "</section>",
+            '<details id="controls"><summary>Control surfaces</summary></details></section>',
+          )
+          .replace(
+            "window.onresize=draw;",
+            `document.getElementById("controls").append(document.querySelector("#inputs"),spin,document.querySelector("#reset"));window.onresize=draw;`,
+          );
+        $("iframe").style.opacity = 1;
+      }
+      $("#stats").replaceChildren(
+        metric("Span", fmt(m.span, 3) + " m"),
+        metric("Mass", fmt(m.mass * 1000, 0) + " g"),
+        metric("Wing loading", fmt((m.mass * 10) / m.area, 1) + " g/dm²"),
+        metric("CG", fmt(m.fraction_mac * 100, 1) + "% MAC"),
+      );
+      let np = r.data
+        ? m.fraction_mac + r.data.perf.static_margin_pct / 100
+        : null;
+      let track = el("div");
+      track.className = "track";
+      for (let x of [m.fraction_mac, np])
+        if (x != null) {
+          let b = el("i");
+          b.style.left = Math.min(100, Math.max(0, x * 100)) + "%";
+          track.append(b);
+        }
+      let bl = p.balance;
+      $("#balance").replaceChildren(
+        track,
+        el(
+          "div",
+          "0–100% MAC   ·   CG " +
+            fmt(m.cg[0] * 1000, 1) +
+            " mm aft of datum" +
+            (np == null
+              ? ""
+              : "   ·   Neutral point " + fmt(np * 100, 1) + "% (orange)") +
+            (bl
+              ? "   ·   " +
+                bl.component +
+                " X " +
+                fmt(m.positions[bl.component][0] * 1000, 1) +
+                " mm"
+              : ""),
+        ),
+        el(
+          "div",
+          "Shaded band marks 20–35% for orientation only. Verify stability in Engineering.",
+        ),
+      );
+      $("#balance").className = "hint";
+    }
+    function chart(title, x, y) {
+      let box = el("div");
+      box.className = "chart";
+      box.append(el("b", title));
+      const points = x
+        .map((v, i) => [v, y[i]])
+        .filter(([v]) => v >= -15 && v <= 20);
+      let min = Math.min(...points.map((q) => q[1])),
+        max = Math.max(...points.map((q) => q[1]));
+      if (min === max) max += 1;
+      let X = (v) => 52 + (318 * (v + 15)) / 35,
+        Y = (v) => 140 - (122 * (v - min)) / (max - min);
+      let svg =
+        '<svg viewBox="0 0 390 176" role="img" aria-label="' + title + '">';
+      for (let i = 0; i <= 4; i++) {
+        let a = min + ((max - min) * i) / 4;
+        svg +=
+          '<path stroke="#dbe4e8" d="M52 ' +
+          Y(a) +
+          'h318"/><text text-anchor="end" x="47" y="' +
+          (Y(a) + 4) +
+          '">' +
+          fmt(a, Math.abs(max - min) < 0.2 ? 3 : 2) +
+          "</text>";
+      }
+      for (let v of [-15, -10, -5, 0, 5, 10, 15, 20])
+        svg +=
+          '<text text-anchor="middle" x="' +
+          X(v) +
+          '" y="160">' +
+          v +
+          "°</text>";
+      svg +=
+        '<path stroke="#aabbc4" d="M' +
+        X(0) +
+        ' 18v122"/><polyline fill="none" stroke="#00877b" stroke-width="2.6" points="' +
+        points.map(([v, a]) => X(v) + "," + Y(a)).join(" ") +
+        '"/>';
+      for (let [v, a] of points)
+        svg +=
+          '<circle r="4" fill="transparent" cx="' +
+          X(v) +
+          '" cy="' +
+          Y(a) +
+          '"><title>' +
+          v +
+          "° · " +
+          fmt(a, 4) +
+          "</title></circle>";
+      box.insertAdjacentHTML("beforeend", svg + "</svg>");
+      return box;
+    }
+    function analyze(r) {
+      let a = $("article"),
+        d = r.data,
+        c = d.coeff,
+        g = d.perf,
+        m = r.m;
+      a.replaceChildren(
+        el("h2", "Engineering  /  " + p.name.replace(/^studio_/, "")),
+        el(
+          "p",
+          "Sea level · " +
+            c.speed +
+            " m/s · " +
+            c.vlm.panels.toLocaleString() +
+            " VLM panels · neutral controls",
+        ),
+      );
+      let cards = el("div");
+      cards.className = "cards";
+      for (let pair of [
+        ["Stall", fmt(g.stall_mps) + " m/s"],
+        ["Max speed", d.maximum ? fmt(d.maximum, 1) + " m/s" : "Unresolved"],
+        ["Best L/D", fmt(g.best_ld)],
+        ["Static margin", fmt(g.static_margin_pct, 1) + "%"],
+        ["Static thrust", fmt(d.thrust) + " N"],
+        ["Thrust / weight", fmt(d.ratio)],
+        [
+          "Neutral point",
+          fmt(1000 * (m.cg[0] + (m.mac * g.static_margin_pct) / 100), 1) +
+            " mm",
+        ],
+        [
+          "Trim elevator",
+          g.trim_elevator_deg == null ? "—" : fmt(g.trim_elevator_deg) + "°",
+        ],
+      ])
+        cards.append(metric(...pair));
+      a.append(
+        cards,
+        el(
+          "p",
+          "Preliminary estimates. Static thrust and level speed assume rated shaft power, clean drag and no trim penalty. Neutral point is measured aft of the datum.",
+        ),
+      );
+      let notes = [...d.notes];
+      if (d.maximum > c.speeds_mps.at(-1))
+        notes.push(
+          "Speed exceeds the " +
+            c.speeds_mps.at(-1) +
+            " m/s grid. Top speed uses the last available coefficient curves.",
+        );
+      if (source === "rascal")
+        notes.push("Rascal comparison missed trim and roll targets.");
+      if (source === "aeroscout_s2")
+        notes.push(
+          "AeroScout uses an approximate NACA 2412 section and estimated masses.",
+        );
+      for (let t of notes) {
+        let n = el("div", t);
+        n.className = "warn";
+        a.append(n);
+      }
+      a.append(el("h3", "Aircraft coefficients vs angle of attack"));
+      let charts = el("div");
+      charts.className = "charts";
+      a.append(charts);
+      for (let [k, t] of [
+        ["CL", "Lift · CL"],
+        ["CD", "Drag · CD"],
+        ["Cm", "Pitch moment · Cm"],
+        ["LD", "Lift / drag"],
+      ])
+        charts.append(
+          chart(
+            t,
+            c.alpha,
+            k === "LD" ? c.CL.map((l, i) => l / c.CD[i]) : c[k],
+          ),
+        );
+      a.append(el("h3", "Stability derivatives · VLM"));
+      let der = el("div");
+      der.className = "cards";
+      for (let k of ["CL_alpha", "Cm_alpha", "Clp", "Cmq", "Cnr"])
+        der.append(metric(k, fmt(c.vlm[k], 4)));
+      a.append(der);
+      a.append(el("h3", "NeuralFoil · section analysis"));
+      let row = el("div");
+      row.className = "row";
+      let st = el("select"),
+        sp = el("select"),
+        re = el("span");
+      row.append(st, sp, re);
+      st.setAttribute("aria-label", "Section");
+      sp.setAttribute("aria-label", "Section speed");
+      for (let k of Object.keys(c).filter((k) => k.endsWith("_Re")))
+        st.add(new Option(k.slice(0, -3).replace("_", " "), k.slice(0, -3)));
+      [8, c.speed, 30].forEach((v, i) =>
+        sp.add(new Option(v + " m/s", i, false, i === 1)),
+      );
+      let sec = el("div");
+      sec.className = "charts";
+      a.append(row, sec);
+      st.onchange = sp.onchange = () => {
+        let k = (st.value || "wing_root") + "_",
+          i = Math.max(0, sp.selectedIndex);
+        re.textContent = "Re " + Math.round(c[k + "Re"][i]).toLocaleString();
+        sec.replaceChildren(
+          ...["CL", "CD", "CM", "analysis_confidence"].map((key) =>
+            chart(key.replace("_", " "), c[k + "alpha"], c[k + key][i]),
+          ),
+        );
+      };
+      st.onchange();
+      a.append(el("h3", "Preflight report"), el("pre", d.report));
+      let download = el("button", "Download report");
+      download.onclick = () => {
+        let link = el("a");
+        link.href = URL.createObjectURL(
+          new Blob([a.innerText], { type: "text/plain" }),
+        );
+        link.download = p.name + ".txt";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      };
+      a.append(download);
+    }
+    async function run(action) {
+      if (working) return;
+      working = true;
+      $("#busy").hidden = false;
+      document.body.classList.add("working");
+      document
+        .querySelectorAll("header,.bar,aside")
+        .forEach((n) => (n.inert = true));
+      try {
+        if (action !== "reference") {
+          let name = $("#name").value.trim().toLowerCase().replaceAll(" ", "_");
+          if (!/^[a-z0-9_-]+$/.test(name))
+            throw Error(
+              "Enter a design name using letters, digits or underscores.",
+            );
+          p.name = "studio_" + name;
+          if (source !== p.name && db[p.name])
+            throw Error("Name already saved. Open it or choose another name.");
+        }
+        status(
+          {
+            build: "Computing aerodynamics…",
+            fly: "Building flight model…",
+            save: "Saving…",
+            preview: "Updating mesh…",
+            reference: "Opening reference…",
+          }[action],
+        );
+        let r = await api(action, doc);
+        if (["build", "fly", "save"].includes(action)) {
+          source = p.name;
+          db[source] = structuredClone(doc);
+          dirty = false;
+          menu();
+        }
+        if (action !== "save") model(r);
+        else if (!built) {
+          model(r);
+          $("iframe").style.opacity = 0.55;
+          $("#stats").append(el("small", "Update 3D for mesh"));
+        }
+        if (r.data) {
+          analyze(r);
+          built = true;
+        }
+        if (action === "build") page(true);
+        if (action === "preview") {
+          page(false);
+          $("article").textContent = "Select Analyze to compute performance.";
+          built = false;
+        }
+        status(
+          {
+            build: "Analysis complete · saved",
+            fly: "Built · simulator launched",
+            save: "Saved locally",
+            preview: "3D updated",
+            reference: "Reference · edits create a copy",
+          }[action],
+        );
+      } catch (e) {
+        console.error(e.stack);
+        status(e.message, true);
+      } finally {
+        working = false;
+        $("#busy").hidden = true;
+        document.body.classList.remove("working");
+        document
+          .querySelectorAll("header,.bar,aside")
+          .forEach((n) => (n.inert = false));
+      }
+    }
+    for (let t of tabs) {
+      let b = el("button", t);
+      b.onclick = () => {
+        tab = t;
+        editor();
+        $("aside").scrollTop = 0;
+      };
+      $("nav").append(b);
+    }
+    for (let a of ["build", "save", "preview", "fly"])
+      $("#" + a).onclick = () => run(a);
+    $("#model").onclick = () => page(false);
+    $("#analysis").onclick = () => page(true);
+    $("#library").onchange = (e) => {
+      if (dirty && !confirm("Discard unsaved changes?")) return menu();
+      openDesign(e.target.value);
+    };
+    $("#name").oninput = change;
+    $("#new").onclick = async () => {
+      if (dirty && !confirm("Discard unsaved changes?")) return;
+      await openDesign("aeroscout_s2");
+      $("#name").value = unique("my_aircraft");
+      $("#name").select();
+      dirty = true;
+      status("New design · based on AeroScout geometry");
+    };
+    $("#copy").onclick = () => {
+      $("#name").value = unique($("#name").value + "_copy");
+      change();
+      run("save");
+    };
+    window.onbeforeunload = (e) => {
+      if (dirty || working) {
+        e.preventDefault();
+        e.returnValue = true;
+      }
+    };
+    api("library")
+      .then((data) => {
+        db = data;
+        openDesign("aeroscout_s2");
+      })
+      .catch((e) => status(e.message, true));
+  </script>
+</html>

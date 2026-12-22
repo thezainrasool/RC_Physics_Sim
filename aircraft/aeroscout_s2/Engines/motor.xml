@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<electric_engine name="electric">
+  <power unit="WATTS">180</power>
+</electric_engine>

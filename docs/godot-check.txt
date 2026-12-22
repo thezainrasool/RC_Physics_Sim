@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ ┖╴aeroscout_s2
+    ┠╴fuselage
+    ┠╴aileron_L
+    ┠╴aileron_R
+    ┠╴wing
+    ┠╴htail
+    ┠╴elevator
+    ┠╴vtail
+    ┠╴rudder
+    ┖╴propeller
+
+ImporterMeshInstance3D
+wing fixed
+fuselage fixed
+htail fixed
+vtail fixed
+aileron_L hinge checked in both directions
+aileron_R hinge checked in both directions
+elevator hinge checked in both directions
+rudder hinge checked in both directions
+propeller hinge checked in both directions
+Godot model check errors = 0

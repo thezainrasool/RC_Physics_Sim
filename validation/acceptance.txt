@@ -1,0 +1,14 @@
+PASS Clp vs 5760 panels
+PASS Clp vs 7290 panels
+PASS Cmq vs 5760 panels
+PASS Cmq vs 7290 panels
+PASS Cnr vs 5760 panels
+PASS Cnr vs 7290 panels
+PASS Rascal stall_mps
+MISS Rascal neutral_trim_mps
+MISS Rascal peak_roll_dps
+PASS AeroScout takeoff
+PASS AeroScout landing
+PASS AeroScout cruise
+PASS AeroScout loop
+PASS AeroScout barrel_roll

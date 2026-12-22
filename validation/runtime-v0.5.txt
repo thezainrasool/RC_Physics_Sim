@@ -1,0 +1,64 @@
+RC Flight Simulator 0.5 / Linux / Python 3.12 / Godot 4.8 / JSBSim 1.3.3 / pygame-ce 2.5.8
+No physical controller attached. Virtual joystick test uses SDL2 and the Xbox test injects gamepad samples.
+
+Python suite with one third-party pytest deprecation warning
+26 passed, 1 warning in 39.44s
+
+Control profile and UI tests
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Input checks failed = 0
+Manual input tests
+
+
+     JSBSim Flight Dynamics Model v1.3.3 Oct 16 2026 00:34:01
+            [JSBSim-ML v2.0]
+
+JSBSim startup beginning ...
+
+READY aeroscout_s2 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Detected usb0 / Virtual Joystick / 8 axes
+Manual flight, peak height 1.45359076526864 m AGL, top speed 19.2223191652766 m/s
+PASS / hot unplug paused the model, explicit keyboard recovery
+READY aeroscout_s2 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS / manual mouse takeoff, pitch, roll, release, keyboard handover. Peak AGL 8.36410044758172 m
+
+Field rendering regression
+Checked 60 cruise frames. Minimum asphalt width 103.1 px, minimum mowing contrast 11.7 / 255.
+Runway missing in 0 frames []
+Grass pattern missing in 0 frames []
+
+Full flight suite
+READY aeroscout_s2 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+takeoff / 720.0 steps, 6.098 s wall, 336 updates, 12.7323127181213 m AGL, 21.5483278882929 m/s
+cruise / 2160.0 steps, 18.122 s wall, 1030 updates, 29.9211623175552 m AGL, 14.1468295612955 m/s
+landing / 4920.0 steps, 41.287 s wall, 2381 updates, 0.13991995385458 m AGL, 0.00000000637183 m/s
+loop / 720.0 steps, 6.065 s wall, 340 updates, 34.963769490713 m AGL, 21.9614989164341 m/s
+barrel_roll / 1200.0 steps, 10.082 s wall, 567 updates, 34.9410223680027 m AGL, 18.373492067695 m/s
+PASS / all five live AeroScout cases
+
+End-to-end 30 FPS and 120 FPS caps, then Rascal smoke test
+READY aeroscout_s2 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Takeoff 720.0 steps, AGL 12.7323127181213 m, position [-0.36553479910026, 12.7323127181213, -64.4124175505247]
+Switched to rascal span 2.794 m
+PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+READY aeroscout_s2 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Takeoff 720.0 steps, AGL 12.7323127181213 m, position [-0.36553479910026, 12.7323127181213, -64.4124175505247]
+Switched to rascal span 2.794 m
+PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+READY rascal 120 Hz / 60 Hz
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Takeoff 720.0 steps, AGL 14.9284404246055 m, position [-3.2360745379956, 14.9284404246055, -69.6952107718925]
+Switched to aeroscout_s2 span 1.095 m
+PASS / rascal / orientation, CG, controls, pause, reset, takeoff, handover

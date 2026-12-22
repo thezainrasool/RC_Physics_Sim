@@ -1,0 +1,11 @@
+{
+  "stall_mps": 6.841479063163007,
+  "alpha_peak_deg": 14.0,
+  "CL_max": 1.21563067045997,
+  "static_margin_pct": 15.411262808134287,
+  "best_ld": 12.49150575370888,
+  "glide_mps": 11.706521820274416,
+  "cruise_mps": 14,
+  "trim_alpha_deg": -0.9168395099270497,
+  "trim_elevator_deg": 0.037357290204504394
+}

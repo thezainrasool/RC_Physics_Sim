@@ -1,0 +1,5 @@
+takeoff: {speed: 0, altitude: 0.145, seconds: 6}
+landing: {speed: 11, altitude: 6, seconds: 41}
+cruise: {speed: 14, altitude: 30, seconds: 18, hold_after: 8}
+loop: {speed: 21, altitude: 35, seconds: 6}
+barrel_roll: {speed: 18, altitude: 35, seconds: 10, entry: 0.316, pull: 0.937, mod: 0.592, yaw: 0.536, power: 0.392}
