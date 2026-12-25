@@ -1,5 +1,16 @@
 # Release notes and packaging
 
+## v1.1 (2026-12-22)
+
+- **Windows app:** unzip and double-click `RC Flight Simulator.exe`. It is a small native launcher (`packaging/launcher`, cross-built with MinGW) with the app icon and version info. It starts the bundled Python and Godot without a console window, allows only one copy, and if startup fails shows the end of `app\logs\last-run.log`. Everything else sits in `app\`. A console script is kept for troubleshooting.
+- **Launcher screen:** shown on every normal start over a slow orbit of the parked aircraft. Choose the aircraft (with a card of builder estimates), the start (runway or one of five demos), weather, camera, pilot station, input device (with F1 setup), fullscreen, graphics, stall horn, volume and effects. Choices are saved. Enter or FLY starts the flight, in fullscreen by default. F11 toggles fullscreen at any time. The hangar can return to the launcher. Automated runs never show it.
+- **Cameras:** B onboard (FPV) and O free orbit (right-drag, wheel) join C chase and V pilot stations.
+- **Sound effects** (all synthesised, no asset licences): brushless whine added to the motor, wheel rumble, touchdown thump scaled by sink rate, stall horn, crash, and UI clicks. Wind noise uses airspeed on board and field wind at the pilot station. Aircraft sounds fall off with distance from the pilot. There is a separate effects volume and a stall-horn switch.
+- **Visual effects:** T toggles an airshow smoke ribbon. Touchdowns raise a dust puff, and crashes leave dust and dark smoke.
+- **Icon:** `packaging/icon/make_icon.py` (vector, cairo) produces the PNG and the multi-size ICO.
+- **Trailer recording:** `python run_sim.py --record trailer.avi` renders `godot/showcase.gd` with Godot's movie writer while the host runs in lockstep (one step per command), so the video plays at true speed with sound even on a slow machine.
+- **Not tested on Windows yet.** Wine could not start in the build sandbox. The exe imports only KERNEL32, USER32 and msvcrt.
+
 ## v1.0 (2026-12-22)
 
 ### What changed since v0.7

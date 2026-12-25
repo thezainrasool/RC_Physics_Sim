@@ -1,12 +1,15 @@
-"""v1.0 standalone runtime bundle (no Python or Godot needed on the target).
+"""Standalone runtime bundle (no Python or Godot needed on the target).
 
-Assembles, for one target platform:
-  runtime/python/   relocatable CPython 3.12 (python-build-standalone)
-                    + runtime wheels (jsbsim, numpy, PyYAML, pygame-ce)
-  Godot 4.8 binary  official release, placed where run_sim.py looks for it
-  project files     run_sim.py, udp_bridge/, builder/flight.py, planes/conditions.yaml,
-                    godot/ (flight scene, scripts, the two reference aircraft)
-  launcher          RC Flight Simulator.cmd (Windows) or rc-flight-sim.sh (Linux)
+Layout, for one target platform:
+  RC Flight Simulator.exe   Windows launcher with icon (packaging/launcher), or
+  rc-flight-sim.sh          on Linux
+  README-FIRST.txt
+  app/runtime/python/       relocatable CPython 3.12 (python-build-standalone)
+                            + runtime wheels (jsbsim, numpy, PyYAML, pygame-ce)
+  app/runtime/godot/        official Godot 4.8 binary
+  app/...                   run_sim.py, udp_bridge/, builder/flight.py,
+                            planes/conditions.yaml, godot/ (scene, scripts,
+                            the two reference aircraft)
 
 The scientific builder (AeroSandbox, NeuralFoil, Studio) is NOT included: it
 roughly doubles the size and is only needed to design new aircraft. Use the
@@ -31,7 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "packaging" / ".cache"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PY = "3.12.8+20241206"
 PYTHON = "https://github.com/astral-sh/python-build-standalone/releases/download/{tag}/cpython-{py}-{triple}-install_only.tar.gz"
 GODOT = "https://github.com/godotengine/godot/releases/download/4.8-stable/{name}.zip"
@@ -66,6 +69,8 @@ PROJECT = [
     "udp_bridge/sim_server.py",
     "udp_bridge/stats.py",
     "godot/project.godot",
+    "godot/icon.png",
+    "godot/showcase.gd",
     "godot/field.json",
     "godot/plane_visual.gd",
     "godot/scenes",
@@ -108,6 +113,9 @@ def build(target, out):
     if dest.exists():
         shutil.rmtree(dest)
     dest.mkdir(parents=True)
+    root = dest
+    dest = root / "app"
+    dest.mkdir()
     # Python runtime.
     archive = fetch(PYTHON.format(tag=PY.split("+")[1], py=PY, triple=t["triple"]))
     with tarfile.open(archive) as tar:
@@ -142,30 +150,38 @@ def build(target, out):
         if tests.is_dir():
             shutil.rmtree(tests, ignore_errors=True)
     # Godot runtime.
+    godot_dir = dest / "runtime" / "godot"
+    godot_dir.mkdir(parents=True)
     with zipfile.ZipFile(fetch(GODOT.format(name=t["godot"]))) as z:
-        z.extract(t["godot"], dest)
-    exe = dest / t["godot"]
+        z.extract(t["godot"], godot_dir)
+    exe = godot_dir / t["godot"]
     exe.chmod(exe.stat().st_mode | stat.S_IEXEC)
     copy_project(dest)
     # Launchers.
     if target == "windows":
-        (dest / "RC Flight Simulator.cmd").write_text(
+        launcher = ROOT / "packaging" / "launcher" / "RC Flight Simulator.exe"
+        if shutil.which("x86_64-w64-mingw32-gcc"):
+            subprocess.run(["sh", str(ROOT / "packaging" / "launcher" / "build.sh")], check=True)
+        shutil.copy2(launcher, root / "RC Flight Simulator.exe")
+        # Console fallback for troubleshooting: shows Python and Godot output.
+        (dest / "Start with console (troubleshooting).cmd").write_text(
             '@echo off\r\ncd /d "%~dp0"\r\n'
             'set "PYTHONNOUSERSITE=1"\r\n'
             '"%~dp0runtime\\python\\python.exe" "%~dp0run_sim.py" %*\r\n'
-            'if errorlevel 1 pause\r\n'
+            'pause\r\n'
         )
     else:
-        sh = dest / "rc-flight-sim.sh"
+        sh = root / "rc-flight-sim.sh"
         sh.write_text(
-            '#!/bin/sh\ncd "$(dirname "$0")"\nexport PYTHONNOUSERSITE=1\n'
-            f'export GODOT_BIN="$PWD/{t["godot"]}"\n'
+            '#!/bin/sh\ncd "$(dirname "$0")/app"\nexport PYTHONNOUSERSITE=1\n'
+            f'export GODOT_BIN="$PWD/runtime/godot/{t["godot"]}"\n'
             'exec ./runtime/python/bin/python3 run_sim.py "$@"\n'
         )
         sh.chmod(0o755)
     (dest / "VERSION.txt").write_text(f"RC Flight Simulator {VERSION} ({target})\n")
-    shutil.copy2(ROOT / "packaging" / "BUNDLE-README.txt", dest / "README-FIRST.txt")
+    shutil.copy2(ROOT / "packaging" / "BUNDLE-README.txt", root / "README-FIRST.txt")
     shutil.copy2(ROOT / "packaging" / "THIRD-PARTY.txt", dest / "THIRD-PARTY.txt")
+    dest = root
     size = sum(f.stat().st_size for f in dest.rglob("*") if f.is_file())
     zpath = out / (name + ".zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

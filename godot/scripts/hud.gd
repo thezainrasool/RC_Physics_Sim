@@ -53,7 +53,7 @@ func _ready():
         if i: panel(x-20,610,1,46,"465666")
     throttle = panel(572,661,0,3,"38d9c4")
     panel(24,670,1232,31,"0c1725f2")
-    help = title(44,675,"W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     Shift  Full throw     C  Camera     P  Pause     R  Reset     Tab  Aircraft     Esc  Hangar",14,"d7e4ee")
+    help = title(44,675,"W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     Shift  Full throw     C B O V  Views     T  Smoke     P  Pause     R  Reset     Tab  Aircraft     Esc  Hangar",14,"d7e4ee")
     alert = title(0,105,"",20,"ffcb74")
     alert.size = Vector2(1280,34)
     alert.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -77,9 +77,9 @@ func refresh(s: Dictionary, chase: bool, lost: bool):
     elif s.speed>=0.5 and s.alpha>=s.stall and not s.wow: alert.text = "HIGH ANGLE OF ATTACK"
     elif not s.wow and s.get("stall_mps",0.0)>0 and s.speed<1.2*s.stall_mps and s.alt_m>1.0: alert.text = "LOW AIRSPEED   /   lower the nose, add power"
     if s.case!="manual" and not s.done:
-        help.text = "Space   Take control in flight       C   Camera       P   Pause       R   Restart demo       M   Manual on runway       Tab   Aircraft       Esc   Hangar"
+        help.text = "Space   Take control in flight       C B O V   Views       P   Pause       R   Restart demo       M   Manual on runway       Tab   Aircraft       Esc   Hangar"
     else:
-        help.text = "W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     Shift  Full throw     C  Camera     P  Pause     R  Reset     Tab  Aircraft     Esc  Hangar"
+        help.text = "W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     Shift  Full throw     C B O V  Views     T  Smoke     P  Pause     R  Reset     Tab  Aircraft     Esc  Hangar"
     var values = [s.speed,s.alt_m,s.alpha,s.thr*100,s.rpm,Vector3(s.pos[0],0,s.pos[2]).length(),s.t]
     for i in range(7):
         fields[i].text = ("%0.0f" if i in [3,4] else "%0.1f") % values[i]
@@ -91,11 +91,11 @@ func show_input(radio,held,notice,mode,paused):
     var high = radio.high or held.get(KEY_SHIFT,false)
     source.text = "%s    /    %s    •    F1   Controls" % [name_short, "HIGH" if high else "LOW"]
     if radio.active=="mouse" and mode=="manual":
-        help.text = "Drag  Steer     Scroll or W / S  Power     Q / E  Yaw     X  Cut     F  Rates     C  Camera     P  Pause     R  Reset     K  Keyboard     G  Gamepad"
+        help.text = "Drag  Steer     Scroll or W / S  Power     Q / E  Yaw     X  Cut     F  Rates     C B O V  Views     T  Smoke     P  Pause     R  Reset     K  Keyboard     G  Gamepad"
     elif radio.active not in radio.LOCAL and mode=="manual":
-        help.text = "F1  Mapping     F  Rates     X  Cut power     C  Camera     P  Pause     R  Reset     K  Keyboard     J  Mouse     Tab  Aircraft     Esc  Hangar"
+        help.text = "F1  Mapping     F  Rates     X  Cut power     C B O V  Views     T  Smoke     P  Pause     R  Reset     K  Keyboard     J  Mouse     Tab  Aircraft     Esc  Hangar"
     elif mode=="manual":
-        help.text = "W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     F  Rates     C  Camera     P  Pause     R  Reset     J  Mouse     G  Gamepad     Tab  Aircraft"
+        help.text = "W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     F  Rates     C B O V  Views     T  Smoke     P  Pause     R  Reset     J  Mouse     G  Gamepad     Tab  Aircraft"
     if notice!="": alert.text=notice
     elif radio.interlock and not paused and mode=="manual":
         alert.text="Power locked    /    Return throttle to idle"
@@ -105,11 +105,11 @@ func show_input(radio,held,notice,mode,paused):
         drag.stick=radio.stick
         drag.queue_redraw()
 
-func show_weather(s,station,chase,zoom):
+func show_weather(s,station,chase,zoom,label:=""):
     var w = s.wind
     var speed = Vector2(w[0],w[1]).length()
     var wind_text = "Calm" if speed<.05 else "From %03d°   %.1f m/s"%[posmod(roundi(rad_to_deg(atan2(-w[1],-w[0]))),360),speed]
     conditions_label.text = "F2   Field     •     "+wind_text+"     •     %.2f kg/m³"%s.density
-    var view = "Chase" if chase else ["Threshold","Midfield","Far end","Close"][station]
+    var view = label if label!="" else ("Chase" if chase else ["Threshold","Midfield","Far end","Close"][station])
     nameplate.text = nameplate.text.split("    /")[0]+"   /   "+view+"   %.1f×"%zoom
     if s.get("collision","")!="": alert.text=s.collision+"    /    R to reset"

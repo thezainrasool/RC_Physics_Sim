@@ -1,6 +1,6 @@
-# RC Flight Simulator · v1.0
+# RC Flight Simulator · v1.1
 
-**Just want to fly?** Download the standalone bundle for your platform, extract it to a writable folder and run *RC Flight Simulator.cmd* (Windows) or *rc-flight-sim.sh* (Linux). No Python or Godot install is needed. See [release notes](docs/RELEASE.md) for what changed since v0.7 and how bundles are built. The sections below describe the full source install with Flight Studio.
+**Just want to fly?** Download the standalone bundle for your platform, extract it to a writable folder and double-click *RC Flight Simulator.exe* (Windows) or run *rc-flight-sim.sh* (Linux). A launcher opens: choose aircraft, start, weather, camera, controls, display and sound, then press FLY. No Python or Godot install is needed. See [release notes](docs/RELEASE.md) for what changed since v0.7 and how bundles are built. The sections below describe the full source install with Flight Studio.
 
 ## Flight Studio
 
@@ -84,12 +84,16 @@ python run_sim.py
 | Q / E | Yaw left / right |
 | Shift | Hold for high rates. Configure both rates per channel. |
 | C | Alternate between a fixed tracking camera and chase camera |
+| B | Onboard (FPV) camera |
+| O | Free orbit camera: right-drag to orbit, wheel to zoom |
+| T | Airshow smoke trail on/off |
+| F11 | Fullscreen on/off |
 | 1 / 2 / 3 | Takeoff / cruise / landing |
 | 4 / 5 | Loop / barrel roll |
 | Space | Take over a running demo without resetting the aircraft |
 | P / R | Pause or resume / restart the current mode |
 | M / Tab | Return to manual start / cycle aircraft and reset |
-| Esc / H | Open the hangar: aircraft, start case, weather, sound, graphics, flight summary, Quit |
+| Esc / H | Open the hangar: aircraft, start case, weather, sound, graphics, flight summary, back to the launcher, Quit |
 
 The hangar pauses the flight and never changes throttle. Esc in the hangar returns to the paused flight; press P to resume. Sound and graphics settings are saved to Godot's user data folder in settings.cfg. A LOW AIRSPEED cue appears in flight below 1.2 × the estimated stall speed. The HUD shows true airspeed, CG height above ground, angle of attack, throttle, propeller RPM, horizontal distance from the start and simulation time. High angle of attack is flagged at the positive lift peak from the generated performance report. Press P to resume after switching windows. If the app is waiting for JSBSim, close duplicate instances and use the launcher to start both processes. Keep local UDP ports 5005 and 5006 available.
 

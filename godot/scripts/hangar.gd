@@ -5,6 +5,8 @@ signal resume_flight
 signal fly(model: String, case_name: String, preset: int)
 signal settings_changed(values: Dictionary)
 signal quit_app
+signal to_launcher
+signal ui_click
 
 const CASES = ["manual","takeoff","cruise","landing","loop","barrel_roll"]
 const CASE_NAMES = ["Manual on runway","Takeoff demo","Cruise demo","Landing demo","Loop demo","Barrel roll demo"]
@@ -65,16 +67,19 @@ func build_hangar(stats: Dictionary):
     button(364,520,276,"Fly selection",func(): fly.emit(choice.model,choice.case,choice.preset),true)
     block(686,112,544,250,"112639")
     label_at(708,128,500,"SOUND AND GRAPHICS",14,TEAL)
-    setting_slider(708,170,"Master volume","master")
-    setting_slider(708,214,"Motor","motor")
-    setting_slider(708,258,"Wind","wind")
-    button(708,306,240,"Sound   "+("OFF" if prefs.mute else "ON"),func(): prefs.mute=not prefs.mute; changed(); build_hangar(stats))
-    button(964,306,244,"Graphics   "+prefs.quality.to_upper(),func(): prefs.quality="low" if prefs.quality=="high" else "high"; changed(); build_hangar(stats))
+    setting_slider(708,158,"Master volume","master")
+    setting_slider(708,194,"Motor","motor")
+    setting_slider(708,230,"Wind","wind")
+    setting_slider(708,266,"Effects","effects")
+    button(708,310,160,"Sound  "+("OFF" if prefs.mute else "ON"),func(): prefs.mute=not prefs.mute; changed(); build_hangar(stats))
+    button(878,310,160,"Stall horn  "+("ON" if prefs.stall_horn else "OFF"),func(): prefs.stall_horn=not prefs.stall_horn; changed(); build_hangar(stats))
+    button(1048,310,160,"Graphics  "+prefs.quality.to_upper(),func(): prefs.quality="low" if prefs.quality=="high" else "high"; changed(); build_hangar(stats))
     block(686,380,544,202,"112639")
     label_at(708,396,500,"THIS FLIGHT",14,TEAL)
     summary = label_at(708,426,500,describe(stats),15,FG)
     summary.size.y = 150
-    label_at(46,609,870,"Changes to sound and graphics are saved immediately. Flight choices apply when you fly.",15,SOFT)
+    label_at(46,609,840,"Sound and graphics are saved immediately. Flight choices apply when you fly.",15,SOFT)
+    button(900,620,158,"Launcher",func(): to_launcher.emit())
     button(1070,620,158,"Quit",func(): quit_app.emit())
     refresh_preview()
 
@@ -92,6 +97,11 @@ func setting_slider(x,y,title,key):
 
 func changed():
     settings_changed.emit(prefs.duplicate())
+
+func _input(event):
+    # Audible feedback for every mouse click on a hangar or launcher button.
+    if visible and event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+        ui_click.emit()
 
 func refresh_preview():
     if preview == null: return

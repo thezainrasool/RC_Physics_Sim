@@ -225,7 +225,7 @@ def parse(data):
         return None
 
 
-def serve(name, port=5006, joysticks=None):
+def serve(name, port=5006, joysticks=None, lockstep=False):
     if joysticks is None:
         if __package__:
             from .joysticks import Joysticks
@@ -236,7 +236,12 @@ def serve(name, port=5006, joysticks=None):
     models = available()
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.bind(("127.0.0.1", port))
-        sock.setblocking(False)
+        sock.setblocking(lockstep)
+        if lockstep:
+            # Recording mode: one 120 Hz step per command, no wall clock, so a
+            # client rendering slower than real time (Godot movie writer)
+            # still sees exact simulation time. Never used for normal flight.
+            sock.settimeout(30)
         print(f"READY {name} 120 Hz / 60 Hz", flush=True)
         tick = 0
         epoch = seq = -1
@@ -245,6 +250,36 @@ def serve(name, port=5006, joysticks=None):
         paused = True
         error = ""
         deadline = time.monotonic()
+        while lockstep:
+            try:
+                raw, peer = sock.recvfrom(4096)
+            except socket.timeout:
+                return
+            if peer != ("127.0.0.1", port - 1):
+                continue
+            cmd = parse(raw)
+            if cmd is None or cmd["seq"] <= seq:
+                continue
+            if cmd["epoch"] != epoch:
+                if cmd.get("model", name) not in models:
+                    continue
+                epoch = cmd["epoch"]
+                sim = Simulation(cmd.get("model", name), cmd["case"], cmd["weather"])
+                error = ""
+            elif sim.pilot and cmd["case"] == "manual" and not sim.done:
+                sim.pilot = None
+                sim.case = "manual"
+            seq = cmd["seq"]
+            if not cmd["paused"] and not error:
+                try:
+                    sim.advance(cmd["axes"])
+                except RuntimeError as exc:
+                    error = str(exc)
+            state = sim.state()
+            state.update(devices={}, models=models, epoch=epoch, seq=seq,
+                         paused=cmd["paused"], error=error, stale=False)
+            sock.sendto(json.dumps(state, allow_nan=False, separators=(",", ":")).encode(),
+                        ("127.0.0.1", port - 1))
         while True:
             now = time.monotonic()
             if now < deadline:
@@ -315,5 +350,6 @@ def serve(name, port=5006, joysticks=None):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("--aircraft", choices=available(), default="aeroscout_s2")
+    cli.add_argument("--lockstep", action="store_true", help="recording mode, see serve()")
     args = cli.parse_args()
-    serve(args.aircraft)
+    serve(args.aircraft, lockstep=args.lockstep)

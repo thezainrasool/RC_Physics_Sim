@@ -34,10 +34,24 @@ var hangar := preload("res://scripts/hangar.gd").new()
 var prefs := preload("res://scripts/settings.gd").new()
 var audio := preload("res://scripts/audio.gd").new()
 var preset := 0
+var launcher := preload("res://scripts/launcher.gd").new()
+var special := ""        # "", "onboard", "orbit" or "showcase" (launcher backdrop)
+var orbit_yaw := 0.7
+var orbit_pitch := 0.28
+var orbit_distance := 1.0
+var automated := false
+var explicit_preset := false
+var lockstep := false    # recording with --write-movie: host steps per command
+var effects := preload("res://scripts/effects.gd").new()
 
 func _ready():
+    var explicit_aircraft := false
     for arg in OS.get_cmdline_user_args():
-        if arg.begins_with("--aircraft="): model_id = arg.get_slice("=",1)
+        if arg.begins_with("--aircraft="):
+            model_id = arg.get_slice("=",1)
+            explicit_aircraft = true
+        if arg=="--no-launcher": automated = true
+        if arg=="--lockstep": lockstep = true
         if arg.begins_with("--case="): mode = arg.get_slice("=",1)
         if arg=="--verify-demos":
             smoke = preload("res://scripts/verify_demos.gd").new()
@@ -45,7 +59,17 @@ func _ready():
             smoke = preload("res://scripts/mouse_test.gd").new()
         if arg=="--smoke":
             smoke = preload("res://scripts/smoke.gd").new()
-    if smoke: mode = "manual"
+    # Check scripts run the scene with --script; they never want the launcher.
+    if "--script" in OS.get_cmdline_args() or "-s" in OS.get_cmdline_args(): automated = true
+    if smoke:
+        mode = "manual"
+        automated = true
+        radio.path="user://smoke-"+str(OS.get_process_id())+".cfg"
+        prefs.path="user://smoke-settings-"+str(OS.get_process_id())+".cfg"
+    if DisplayServer.get_name()=="headless": automated = true
+    prefs.load_settings()
+    if not explicit_aircraft and not automated and prefs.values.aircraft in launcher.installed():
+        model_id = prefs.values.aircraft
     if peer.bind(5005,"127.0.0.1")!=OK or peer.set_dest_address("127.0.0.1",5006)!=OK:
         push_error("Cannot open the local flight link. Close other simulator instances.")
         get_tree().quit(2)
@@ -55,7 +79,9 @@ func _ready():
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--preset="):
             preset=clampi(int(arg.get_slice("=",1)),0,conditions.presets.size()-1)
+            explicit_preset=true
             weather=conditions.presets[preset].values.duplicate()
+    add_child(effects)
     add_child(aircraft)
     if not aircraft.load_aircraft(model_id):
         push_error("Invalid aircraft mesh or hinges for "+model_id)
@@ -68,20 +94,68 @@ func _ready():
     add_child(setup)
     add_child(conditions)
     add_child(hangar)
+    add_child(launcher)
+    launcher.launch.connect(start_flight)
+    launcher.open_controls.connect(show_panel)
+    launcher.pick_device.connect(launcher_device)
+    launcher.preview_model.connect(launcher_preview)
+    launcher.settings_changed.connect(apply_settings)
+    launcher.quit_app.connect(func(): get_tree().quit())
+    launcher.ui_click.connect(func(): audio.click())
+    hangar.ui_click.connect(func(): audio.click())
+    hangar.to_launcher.connect(open_launcher)
     conditions.apply_conditions.connect(change_conditions)
     setup.close_setup.connect(close_panel)
     hangar.resume_flight.connect(close_hangar)
     hangar.fly.connect(fly_selection)
     hangar.settings_changed.connect(apply_settings)
     hangar.quit_app.connect(func(): get_tree().quit())
-    if smoke:
-        radio.path="user://smoke-"+str(OS.get_process_id())+".cfg"
-        prefs.path="user://smoke-settings-"+str(OS.get_process_id())+".cfg"
     add_child(audio)
-    apply_settings(prefs.load_settings(),false)
+    apply_settings(prefs.values,false)
     radio.select("keys",radio.load_profile("keys"))
     Input.joy_connection_changed.connect(joy_connection)
+    if not explicit_preset and not automated:
+        preset = prefs.values.preset
+        weather = conditions.presets[preset].values.duplicate()
     reset(mode)
+    if not automated:
+        open_launcher()
+
+func launcher_device(id: String):
+    switch_to(id)
+    if launcher.visible and not setup.visible:
+        launcher.open_launcher(model_id,prefs.values,radio)
+
+func launcher_preview(m: String):
+    if m!=model_id:
+        load_model(m,"manual")
+    pause_input()
+
+func open_launcher():
+    hangar.visible = false
+    hud.visible = false
+    special = "showcase"
+    snap_view = true
+    launcher.open_launcher(model_id,prefs.values,radio)
+    pause_input()
+
+func start_flight(choice: Dictionary):
+    launcher.visible = false
+    hud.visible = true
+    preset = choice.preset
+    weather = conditions.presets[preset].values.duplicate()
+    station = choice.station
+    chase = choice.view=="chase"
+    special = choice.view if choice.view in ["onboard","orbit"] else ""
+    snap_view = true
+    prefs.apply_window(prefs.values.fullscreen)
+    if not load_model(choice.model,choice.case):
+        notice = "Could not load "+choice.model
+
+func set_view(name: String):
+    special = name if special!=name else ""
+    if special!="": chase = false
+    snap_view = true
 
 func joy_connection(id,connected):
     if not connected and radio.active=="pad"+str(id):
@@ -101,6 +175,7 @@ func reset(new_mode: String):
     axes = Vector4.ZERO
     behind = Vector3.BACK
     aircraft.visible = false
+    effects.clear()
 
 func cycle_aircraft():
     if latest.is_empty() or latest.models.size()<2: return
@@ -203,6 +278,32 @@ func edit_conditions():
     conditions.edit(weather,station,zoom)
 
 func _input(event):
+    if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F11:
+        prefs.values.fullscreen = DisplayServer.window_get_mode()!=DisplayServer.WINDOW_MODE_FULLSCREEN
+        prefs.apply_window(prefs.values.fullscreen)
+        prefs.save_settings()
+        if launcher.visible: launcher.open_launcher(model_id,prefs.values,radio)
+        get_viewport().set_input_as_handled()
+        return
+    if launcher.visible:
+        if setup.visible:
+            if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE,KEY_F1]:
+                close_panel(false)
+                launcher.open_launcher(model_id,prefs.values,radio)
+                get_viewport().set_input_as_handled()
+            else:
+                setup.preview_input(event)
+            return
+        if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F1:
+            show_panel()
+        return
+    if special=="orbit" and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+        orbit_yaw -= event.relative.x*0.006
+        orbit_pitch = clampf(orbit_pitch+event.relative.y*0.005,-0.2,1.45)
+        return
+    if special=="orbit" and radio.active!="mouse" and event is InputEventMouseButton and event.pressed:
+        if event.button_index==MOUSE_BUTTON_WHEEL_UP: orbit_distance=maxf(0.35,orbit_distance*0.9)
+        if event.button_index==MOUSE_BUTTON_WHEEL_DOWN: orbit_distance=minf(6.0,orbit_distance*1.1)
     if hangar.visible:
         if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
             close_hangar()
@@ -241,7 +342,11 @@ func command(key):
         KEY_V:
             station=(station+1)%4
             chase=false
+            special=""
             snap_view=true
+        KEY_B: set_view("onboard")
+        KEY_T: effects.toggle_smoke()
+        KEY_O: set_view("orbit")
         KEY_EQUAL,KEY_PLUS,KEY_KP_ADD: zoom=minf(2.,zoom+.1)
         KEY_MINUS,KEY_KP_SUBTRACT: zoom=maxf(.6,zoom-.1)
         KEY_0: zoom=1.0
@@ -254,7 +359,8 @@ func command(key):
             radio.interlock=radio.active not in radio.LOCAL
         KEY_TAB: cycle_aircraft()
         KEY_C:
-            chase = not chase
+            chase = not chase if special=="" else true
+            special = ""
             snap_view=true
         KEY_P:
             if paused and not radio.disconnected:
@@ -295,7 +401,7 @@ func _process(dt):
             if samples.size()>10: samples.pop_front()
         latest = s
         raw = s.get("devices",{})
-    var lost = Time.get_ticks_msec()-last_ms>600
+    var lost = Time.get_ticks_msec()-last_ms>600 and not lockstep
     if lost and not latest.is_empty():
         pause_input()
         raw = {}
@@ -312,10 +418,18 @@ func _process(dt):
         field.update_wind(latest.wind,latest.t)
         aircraft.visible = true
         aim(dt)
-    audio.follow(latest, not lost and not paused and not latest.get("paused",true) and not latest.get("done",false), dt)
+    var listener := camera.global_position.distance_to(aircraft.global_position) if not latest.is_empty() else 0.0
+    audio.follow(latest, not lost and not paused and not launcher.visible and not latest.get("paused",true) and not latest.get("done",false), dt, listener, chase or special=="onboard")
     hud.refresh(latest,chase,lost)
     hud.show_input(radio,held,notice,mode,paused)
-    if not latest.is_empty(): hud.show_weather(latest,station,chase,zoom)
+    if not latest.is_empty():
+        # Tail in aircraft-local Godot axes: about 0.45 span behind the CG.
+        effects.follow(aircraft.to_global(Vector3(0,0.02,0.45)*latest.span),not latest.wow and not latest.done and not latest.paused,latest.span,dt,camera.global_position)
+    for e in audio.events:
+        if e=="thump": effects.touchdown(aircraft.global_position)
+        elif e=="crash": effects.crash(aircraft.global_position)
+    audio.events.clear()
+    if not latest.is_empty(): hud.show_weather(latest,station,chase,zoom,{"onboard":"Onboard","orbit":"Orbit"}.get(special,""))
     if smoke: smoke.test(self)
 
 func display_pose(dt):
@@ -344,6 +458,29 @@ func aim(dt):
     var span: float = latest.span
     var target := aircraft.position
     var goal_fov: float
+    camera.near = 0.02 if special=="onboard" else 0.12
+    if special=="onboard":
+        # FPV eye just above the wing root, looking along the fuselage with a
+        # slight down tilt, as an RC FPV camera is usually mounted.
+        camera.position = target + aircraft.basis*(Vector3(0,0.115,-0.10)*span)
+        camera.basis = aircraft.basis*Basis(Vector3.RIGHT,deg_to_rad(-3))
+        camera.fov = clampf(78.0/zoom,20,100)
+        snap_view = false
+        return
+    if special in ["orbit","showcase"]:
+        if special=="showcase": orbit_yaw += dt*0.18
+        var d := 2.6*span*orbit_distance/zoom
+        var offset := Vector3(sin(orbit_yaw)*cos(orbit_pitch),sin(orbit_pitch),cos(orbit_yaw)*cos(orbit_pitch))*d
+        var goal := target+offset
+        goal.y = maxf(goal.y,0.25)
+        camera.position = goal if snap_view else camera.position.lerp(goal,1.-exp(-dt*10.))
+        camera.fov = 50.0 if special=="showcase" else 45.0
+        snap_view = false
+        if (target-camera.position).length_squared()>0.0001:
+            camera.look_at(target,Vector3.UP)
+            # Behind the launcher panel, keep the aircraft in the open right side.
+            if special=="showcase": camera.rotate_object_local(Vector3.UP,deg_to_rad(17))
+        return
     if chase:
         var forward := -aircraft.basis.z
         # Through a vertical loop retain the camera's azimuth at the poles.

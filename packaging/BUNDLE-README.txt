@@ -1,26 +1,38 @@
-RC Flight Simulator 1.0 - standalone runtime
-=============================================
+RC Flight Simulator 1.1 - standalone
+====================================
 
-1. Extract the whole ZIP to a folder you can write to (for example Documents or
-   Desktop, not Program Files). Godot keeps a small cache next to the project.
-2. Windows: double-click "RC Flight Simulator.cmd".
-   Linux:   run ./rc-flight-sim.sh
-   No Python or Godot installation is needed; both are inside this folder.
-3. Options (add after the launcher in a terminal):
-     --aircraft rascal          fly the Rascal 110 instead of the AeroScout S 2
-     --weather breeze|crosswind|gusty|high
-     --case takeoff|cruise|landing|loop|barrel_roll
-     --fps 30                   lower frame cap for slow laptops
-4. In flight: Esc or H opens the hangar (aircraft, start, weather, sound,
-   graphics, flight summary, quit). F1 controls, F2 field and weather,
-   P pause, R reset, C camera, V pilot station. See docs/CONTROLS.md.
+START
+  1. Extract the whole ZIP to a normal folder you can write to
+     (Documents or Desktop - not Program Files, not inside the ZIP).
+  2. Windows: double-click "RC Flight Simulator.exe".
+     Linux:   run ./rc-flight-sim.sh
+  Nothing else to install: Python, the physics engine and Godot are in app\.
 
-USB radios and gamepads are read through SDL (pygame-ce). Plug the radio in
-before starting, then choose it under F1.
+THE LAUNCHER
+  Pick the aircraft, how to start (on the runway or a demo), the weather,
+  the camera, your controls, fullscreen, graphics and sound. Press FLY
+  (or Enter). Choices are remembered for next time.
 
-Designing new aircraft (Flight Studio) needs the full source release, because
-the scientific builder (AeroSandbox, NeuralFoil) is not part of this bundle.
-Copy a built aircraft folder into godot/jsbsim_root/aircraft/ to fly it here.
+IN FLIGHT
+  W/S power   X cut   A/D roll   Up/Down pitch   Q/E yaw   Shift high rates
+  C chase   B onboard (FPV)   O free orbit (right-drag, wheel)   V pilot station
+  T airshow smoke   +/- zoom   P pause   R reset   1-5 demos   Space take over a demo
+  Esc or H hangar (switch aircraft/weather, sound, flight summary, launcher, quit)
+  F1 controls setup   F2 field and weather   F11 fullscreen
+  Mouse stick: J.  Gamepad: G.  USB radio: choose it in the launcher or F1.
 
-Performance figures are preliminary engineering estimates, not measurements.
-This simulator is a trainer, not evidence of airworthiness.
+SOUND
+  Motor (follows RPM and load), wind, wheel rumble, touchdown, stall horn,
+  crash. Volumes are in the launcher and the hangar. Sounds from the aircraft
+  get quieter with distance when you fly from the pilot station.
+
+TROUBLESHOOTING
+  If it does not start, a message shows the end of app\logs\last-run.log.
+  app\Start with console (troubleshooting).cmd runs with a visible console.
+  Only one copy can run at a time (it uses local UDP ports 5005/5006).
+  Windows SmartScreen may warn about an unsigned app: More info > Run anyway.
+
+Designing new aircraft (Flight Studio) needs the full source release.
+Copy a built aircraft folder into app\godot\jsbsim_root\aircraft\ to fly it.
+Performance figures are preliminary estimates, not measurements. This is a
+trainer, not evidence of airworthiness.

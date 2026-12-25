@@ -49,6 +49,7 @@ PowerShell equivalents for setup are `py -3.12 -m venv .venv`, `.\.venv\Scripts\
 | v0.8 | Hangar and pause menu on Esc/H (godot/scripts/hangar.gd), persisted sound and graphics settings (settings.gd), procedural motor and wind audio (audio.gd), and HUD cues for low airspeed and link loss. Flight statistics in simulation time with end-event classes (udp_bridge/stats.py). Replay was **dropped by owner decision**. |
 | v0.9 | builder/flight_checks.py: hands-off trim, full-up stall, adverse yaw and roll power for both references, all passing and audited by acceptance.py. Host costs about 35 µs per step. |
 | v1.0 | packaging/build_bundle.py builds standalone Windows and Linux bundles (Python 3.12 + runtime wheels + Godot 4.8; 109 and 126 MB zipped). The Linux bundle passed smoke and all five demos in a clean environment. The Windows bundle is cross-built and still untested on Windows. See docs/RELEASE.md. |
+| v1.1 | Windows `RC Flight Simulator.exe` launcher (packaging/launcher, MinGW) and icon; the bundle is now exe + README + app/. Launcher start screen (godot/scripts/launcher.gd), onboard/orbit cameras, synthesised sound effects, smoke/dust effects (effects.gd), F11, and `run_sim.py --record` (movie writer + lockstep host). Checks: godot/check_launcher.gd. |
 
 **Original acceptance gates** · M0 chose the UDP fallback. Transmitter visibility and the M1 hands-on Rascal circuit remain unverified. M2 generation works. M3 integration works with two outstanding validation misses. M4 is partially implemented. M5 export remains open. Treat the original brief as intent and keep these gaps visible even though the version sequence advanced.
 
@@ -115,7 +116,7 @@ Reference inertia alone yielded ~149.74°/s. Also substituting the aileron momen
 | Controls | `godot --headless --path godot --script res://check_controls.gd`, `python run_sim.py --headless --mouse-test`, Linux SDL virtual device via `python tests/virtual_radio.py`. |
 | Weather | `godot --headless --path godot --script res://check_conditions.gd` then `python tests/weather_link.py`. |
 | Field rendering | With display and render dependencies, run `python tests/render_field.py field-check` then `python tests/check_field.py field-check`. Inspect frame 206. Use the full reel for flash checks. |
-| Hangar, settings, audio | `godot --headless --audio-driver Dummy --path godot --script res://check_hangar.gd` |
+| Hangar, launcher, cameras, audio, effects | `godot --headless --audio-driver Dummy --path godot --script res://check_hangar.gd` and `res://check_launcher.gd` |
 | Flight checks | `python builder/flight_checks.py` then `python builder/acceptance.py` |
 | Bundles | `python -m pytest -q tests/test_bundle.py`, then `python packaging/build_bundle.py --target linux`, extract it to an empty folder and run `./rc-flight-sim.sh --headless --smoke` and `--verify-demos` |
 | Studio | `python -m pytest -q tests/test_designer.py`, then manually test import, invalid balance, duplicate, save/reopen, preview, all section plots, failed rebuild and launch. Browser checks are separate from pytest. |
