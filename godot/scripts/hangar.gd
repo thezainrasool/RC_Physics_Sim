@@ -1,0 +1,122 @@
+extends "res://scripts/setup.gd"
+# v0.8a hangar and pause menu. Opening it pauses input; nothing here touches
+# the throttle or stick axes. All choices apply only through the buttons.
+signal resume_flight
+signal fly(model: String, case_name: String, preset: int)
+signal settings_changed(values: Dictionary)
+signal quit_app
+
+const CASES = ["manual","takeoff","cruise","landing","loop","barrel_roll"]
+const CASE_NAMES = ["Manual on runway","Takeoff demo","Cruise demo","Landing demo","Loop demo","Barrel roll demo"]
+var models: Array = []
+var choice := {}
+var prefs := {}
+var presets = JSON.parse_string(FileAccess.get_file_as_string("res://field.json")).presets
+var summary: Label
+var preview: Label
+
+static func installed() -> Array:
+    # Same rule as the host: a folder with matching XML, GLB and hinges.
+    var out := []
+    var root := "res://jsbsim_root/aircraft/"
+    var dir := DirAccess.open(root)
+    if dir == null: return out
+    for name in dir.get_directories():
+        var base := root+name+"/"+name
+        if FileAccess.file_exists(base+".xml") and FileAccess.file_exists(base+".glb") and FileAccess.file_exists(root+name+"/hinges.json"):
+            out.append(name)
+    out.sort()
+    return out
+
+static func pretty(model: String) -> String:
+    return {"aeroscout_s2":"AeroScout S 2","rascal":"Rascal 110"}.get(model, model.replace("studio_","").replace("_"," "))
+
+func open_hangar(model: String, case_name: String, preset: int, values: Dictionary, stats: Dictionary):
+    models = installed()
+    if model not in models: models.append(model)
+    choice = {"model":model, "case":case_name if case_name in CASES else "manual", "preset":preset}
+    prefs = values.duplicate()
+    visible = true
+    build_hangar(stats)
+
+func build_hangar(stats: Dictionary):
+    if body:
+        body.hide()
+        body.queue_free()
+    body = Control.new()
+    body.size = Vector2(1280,720)
+    add_child(body)
+    block(0,0,1280,720,"0b1826f2")
+    block(46,30,4,58,"57e4ca")
+    label_at(66,25,800,"Hangar",31)
+    label_at(67,65,1050,"SIMULATION PAUSED     •     ESC  RESUME",13,TEAL)
+    button(1070,36,158,"Resume    Esc",func(): resume_flight.emit(),true)
+    block(46,112,620,470,"112639")
+    label_at(68,128,560,"NEXT FLIGHT",14,TEAL)
+    label_at(68,168,180,"Aircraft",16)
+    pick(250,160,390,models.map(pretty),models.find(choice.model),func(i): choice.model=models[i]; refresh_preview())
+    label_at(68,224,180,"Start",16)
+    pick(250,216,390,CASE_NAMES,CASES.find(choice.case),func(i): choice.case=CASES[i]; refresh_preview())
+    label_at(68,280,180,"Weather",16)
+    pick(250,272,390,presets.map(func(p): return p.name),choice.preset,func(i): choice.preset=i; refresh_preview())
+    preview = label_at(68,336,570,"",15,SOFT)
+    preview.size.y = 120
+    button(68,520,276,"Restart current",func(): fly.emit("", "", -1))
+    button(364,520,276,"Fly selection",func(): fly.emit(choice.model,choice.case,choice.preset),true)
+    block(686,112,544,250,"112639")
+    label_at(708,128,500,"SOUND AND GRAPHICS",14,TEAL)
+    setting_slider(708,170,"Master volume","master")
+    setting_slider(708,214,"Motor","motor")
+    setting_slider(708,258,"Wind","wind")
+    button(708,306,240,"Sound   "+("OFF" if prefs.mute else "ON"),func(): prefs.mute=not prefs.mute; changed(); build_hangar(stats))
+    button(964,306,244,"Graphics   "+prefs.quality.to_upper(),func(): prefs.quality="low" if prefs.quality=="high" else "high"; changed(); build_hangar(stats))
+    block(686,380,544,202,"112639")
+    label_at(708,396,500,"THIS FLIGHT",14,TEAL)
+    summary = label_at(708,426,500,describe(stats),15,FG)
+    summary.size.y = 150
+    label_at(46,609,870,"Changes to sound and graphics are saved immediately. Flight choices apply when you fly.",15,SOFT)
+    button(1070,620,158,"Quit",func(): quit_app.emit())
+    refresh_preview()
+
+func setting_slider(x,y,title,key):
+    label_at(x,y,170,title,16)
+    var bar := HSlider.new()
+    bar.min_value = 0.0
+    bar.max_value = 1.0
+    bar.step = 0.05
+    bar.value = prefs[key]
+    bar.focus_mode = Control.FOCUS_NONE
+    var readout: Label = label_at(x+430,y,70,"%d%%"%roundi(prefs[key]*100),16,TEAL)
+    bar.value_changed.connect(func(v): prefs[key]=v; readout.text="%d%%"%roundi(v*100); changed())
+    put(bar,x+170,y+4,250,24)
+
+func changed():
+    settings_changed.emit(prefs.duplicate())
+
+func refresh_preview():
+    if preview == null: return
+    var perf := {}
+    var file := "res://jsbsim_root/aircraft/%s/performance.json"%choice.model
+    if FileAccess.file_exists(file):
+        var parsed = JSON.parse_string(FileAccess.get_file_as_string(file))
+        if parsed is Dictionary: perf = parsed
+    var lines := [pretty(choice.model)+"   •   "+CASE_NAMES[CASES.find(choice.case)]+"   •   "+presets[choice.preset].name]
+    if perf.has("stall_mps"):
+        lines.append("Estimated stall  %.1f m/s     Cruise  %.1f m/s"%[perf.stall_mps,perf.get("cruise_mps",0.0)])
+        lines.append("Static margin  %.1f%% MAC     Best L/D  %.1f"%[perf.get("static_margin_pct",0.0),perf.get("best_ld",0.0)])
+    lines.append("Preliminary estimates from the builder, not measurements.")
+    preview.text = "\n".join(lines)
+
+static func describe(s: Dictionary) -> String:
+    if s.is_empty() or s.get("time",0.0)<=0.0: return "No flight time yet."
+    var t: Dictionary = s.get("touchdown") if s.get("touchdown") is Dictionary else {}
+    var events = {"":"", "hard_landing":"Hard landing", "left_field":"Left the field", "ground_impact":"Ground impact", "obstacle":"Hit an obstacle"}
+    var lines := [
+        "Time  %.1f s     Airborne  %.1f s"%[s.time,s.airborne],
+        "Distance  %.0f m     Peak  %.1f m/s  ·  %.1f m"%[s.distance,s.peak_speed,s.peak_height],
+        "Landings  %d   (runway %d)"%[s.landings,s.runway_landings],
+    ]
+    if not t.is_empty():
+        lines.append("Last touchdown  %.2f m/s sink  ·  %s"%[t.sink,"runway" if t.runway else "grass"])
+    if s.get("event","")!="": lines.append("Ended by  "+events.get(s.event,s.event))
+    return "\n".join(lines)

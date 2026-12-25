@@ -53,7 +53,7 @@ func _ready():
         if i: panel(x-20,610,1,46,"465666")
     throttle = panel(572,661,0,3,"38d9c4")
     panel(24,670,1232,31,"0c1725f2")
-    help = title(44,675,"W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     Shift  Full throw     C  Camera     P  Pause     R  Reset     Tab  Aircraft     Esc  Quit",14,"d7e4ee")
+    help = title(44,675,"W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     Shift  Full throw     C  Camera     P  Pause     R  Reset     Tab  Aircraft     Esc  Hangar",14,"d7e4ee")
     alert = title(0,105,"",20,"ffcb74")
     alert.size = Vector2(1280,34)
     alert.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -61,6 +61,9 @@ func _ready():
     alert.add_theme_color_override("font_outline_color",Color("152236"))
 
 func refresh(s: Dictionary, chase: bool, lost: bool):
+    if lost and not s.is_empty():
+        alert.text = "Flight link lost   /   paused until the host answers"
+        return
     if lost or s.is_empty():
         alert.text = "Waiting for JSBSim on localhost"
         return
@@ -72,10 +75,11 @@ func refresh(s: Dictionary, chase: bool, lost: bool):
     elif s.done: alert.text = "Demo complete   /   R to repeat    M for manual"
     elif s.paused: alert.text = "Paused   /   P to resume"
     elif s.speed>=0.5 and s.alpha>=s.stall and not s.wow: alert.text = "HIGH ANGLE OF ATTACK"
+    elif not s.wow and s.get("stall_mps",0.0)>0 and s.speed<1.2*s.stall_mps and s.alt_m>1.0: alert.text = "LOW AIRSPEED   /   lower the nose, add power"
     if s.case!="manual" and not s.done:
-        help.text = "Space   Take control in flight       C   Camera       P   Pause       R   Restart demo       M   Manual on runway       Tab   Aircraft       Esc   Quit"
+        help.text = "Space   Take control in flight       C   Camera       P   Pause       R   Restart demo       M   Manual on runway       Tab   Aircraft       Esc   Hangar"
     else:
-        help.text = "W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     Shift  Full throw     C  Camera     P  Pause     R  Reset     Tab  Aircraft     Esc  Quit"
+        help.text = "W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     Shift  Full throw     C  Camera     P  Pause     R  Reset     Tab  Aircraft     Esc  Hangar"
     var values = [s.speed,s.alt_m,s.alpha,s.thr*100,s.rpm,Vector3(s.pos[0],0,s.pos[2]).length(),s.t]
     for i in range(7):
         fields[i].text = ("%0.0f" if i in [3,4] else "%0.1f") % values[i]
@@ -89,7 +93,7 @@ func show_input(radio,held,notice,mode,paused):
     if radio.active=="mouse" and mode=="manual":
         help.text = "Drag  Steer     Scroll or W / S  Power     Q / E  Yaw     X  Cut     F  Rates     C  Camera     P  Pause     R  Reset     K  Keyboard     G  Gamepad"
     elif radio.active not in radio.LOCAL and mode=="manual":
-        help.text = "F1  Mapping     F  Rates     X  Cut power     C  Camera     P  Pause     R  Reset     K  Keyboard     J  Mouse     Tab  Aircraft     Esc  Quit"
+        help.text = "F1  Mapping     F  Rates     X  Cut power     C  Camera     P  Pause     R  Reset     K  Keyboard     J  Mouse     Tab  Aircraft     Esc  Hangar"
     elif mode=="manual":
         help.text = "W / S  Power     X  Cut     A / D  Roll     ↑ / ↓  Pitch     Q / E  Yaw     F  Rates     C  Camera     P  Pause     R  Reset     J  Mouse     G  Gamepad     Tab  Aircraft"
     if notice!="": alert.text=notice

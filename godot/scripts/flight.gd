@@ -30,6 +30,10 @@ var snap_view := true
 var samples := []
 var render_clock := -1.0
 var behind := Vector3.BACK
+var hangar := preload("res://scripts/hangar.gd").new()
+var prefs := preload("res://scripts/settings.gd").new()
+var audio := preload("res://scripts/audio.gd").new()
+var preset := 0
 
 func _ready():
     for arg in OS.get_cmdline_user_args():
@@ -49,7 +53,9 @@ func _ready():
     add_child(field)
     weather=conditions.presets[0].values.duplicate()
     for arg in OS.get_cmdline_user_args():
-        if arg.begins_with("--preset="): weather=conditions.presets[int(arg.get_slice("=",1))].values.duplicate()
+        if arg.begins_with("--preset="):
+            preset=clampi(int(arg.get_slice("=",1)),0,conditions.presets.size()-1)
+            weather=conditions.presets[preset].values.duplicate()
     add_child(aircraft)
     if not aircraft.load_aircraft(model_id):
         push_error("Invalid aircraft mesh or hinges for "+model_id)
@@ -61,9 +67,18 @@ func _ready():
     add_child(hud)
     add_child(setup)
     add_child(conditions)
+    add_child(hangar)
     conditions.apply_conditions.connect(change_conditions)
     setup.close_setup.connect(close_panel)
-    if smoke: radio.path="user://smoke-"+str(OS.get_process_id())+".cfg"
+    hangar.resume_flight.connect(close_hangar)
+    hangar.fly.connect(fly_selection)
+    hangar.settings_changed.connect(apply_settings)
+    hangar.quit_app.connect(func(): get_tree().quit())
+    if smoke:
+        radio.path="user://smoke-"+str(OS.get_process_id())+".cfg"
+        prefs.path="user://smoke-settings-"+str(OS.get_process_id())+".cfg"
+    add_child(audio)
+    apply_settings(prefs.load_settings(),false)
     radio.select("keys",radio.load_profile("keys"))
     Input.joy_connection_changed.connect(joy_connection)
     reset(mode)
@@ -90,18 +105,51 @@ func reset(new_mode: String):
 func cycle_aircraft():
     if latest.is_empty() or latest.models.size()<2: return
     var models: Array = latest.models
-    var next: String = models[(models.find(model_id)+1)%models.size()]
+    load_model(models[(models.find(model_id)+1)%models.size()],"manual")
+
+func load_model(next: String, new_mode: String) -> bool:
+    if next==model_id:
+        reset(new_mode)
+        return true
     var replacement := Airframe.new()
     add_child(replacement)
     if not replacement.load_aircraft(next):
         replacement.queue_free()
         push_error("Could not load "+next)
-        return
+        return false
     aircraft.visible = false
     aircraft.queue_free()
     aircraft = replacement
     model_id = next
-    reset("manual")
+    reset(new_mode)
+    return true
+
+func apply_settings(values: Dictionary, persist:=true):
+    prefs.values = values.duplicate()
+    audio.configure(prefs.values)
+    prefs.apply_quality(get_viewport(),prefs.values.quality)
+    if persist: prefs.save_settings()
+
+func open_hangar():
+    pause_input()
+    hangar.open_hangar(model_id,mode,preset,prefs.values,latest.get("stats",{}))
+
+func close_hangar():
+    hangar.visible = false
+    held.clear()
+    radio.clear()
+    # Stay paused; P resumes, as after the other panels.
+
+func fly_selection(next: String, new_mode: String, new_preset: int):
+    hangar.visible = false
+    held.clear()
+    if next=="":
+        reset(mode)
+        return
+    preset = new_preset
+    weather = conditions.presets[preset].values.duplicate()
+    if not load_model(next,new_mode):
+        notice = "Could not load "+next
 
 func _notification(what):
     if what==NOTIFICATION_APPLICATION_FOCUS_OUT and not smoke:
@@ -155,6 +203,11 @@ func edit_conditions():
     conditions.edit(weather,station,zoom)
 
 func _input(event):
+    if hangar.visible:
+        if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+            close_hangar()
+            get_viewport().set_input_as_handled()
+        return
     if conditions.visible:
         if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE,KEY_F2]:
             conditions.visible=false
@@ -182,7 +235,7 @@ func _input(event):
 
 func command(key):
     match key:
-        KEY_ESCAPE: get_tree().quit()
+        KEY_ESCAPE, KEY_H: open_hangar()
         KEY_F1: show_panel()
         KEY_F2: edit_conditions()
         KEY_V:
@@ -251,7 +304,7 @@ func _process(dt):
         pause_input()
         axes = Vector4.ZERO
         notice = "Controller lost   /   K  Keyboard      F1  Select device"
-    elif not setup.visible and not conditions.visible:
+    elif not setup.visible and not conditions.visible and not hangar.visible:
         for action in radio.edges(): command(action)
     setup.update_view()
     if not latest.is_empty():
@@ -259,6 +312,7 @@ func _process(dt):
         field.update_wind(latest.wind,latest.t)
         aircraft.visible = true
         aim(dt)
+    audio.follow(latest, not lost and not paused and not latest.get("paused",true) and not latest.get("done",false), dt)
     hud.refresh(latest,chase,lost)
     hud.show_input(radio,held,notice,mode,paused)
     if not latest.is_empty(): hud.show_weather(latest,station,chase,zoom)

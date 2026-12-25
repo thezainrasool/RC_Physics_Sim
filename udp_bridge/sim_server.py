@@ -18,8 +18,10 @@ sys.path.insert(0, str(ROOT / "builder"))
 from flight import Pilot
 if __package__:
     from .conditions import FIELD, settings, wind_at, drag_factor, impact
+    from .stats import FlightStats
 else:
     from conditions import FIELD, settings, wind_at, drag_factor, impact
+    from stats import FlightStats
 
 MODELS = ROOT / "godot/jsbsim_root/aircraft"
 CASES = yaml.safe_load((ROOT / "planes/conditions.yaml").read_text(encoding="utf8"))
@@ -43,6 +45,7 @@ class Simulation:
     def __init__(self, name, case="manual", weather=None):
         self.weather = c = settings({} if weather is None else weather)
         self.collision = ""
+        self.stats = FlightStats()
         self.ge = 1.0
         self.wind = wind_at(c, 0)
         if name not in available():
@@ -92,9 +95,12 @@ class Simulation:
         self.lon = f["position/long-gc-deg"]
         self.phase = 0.0
         self.stall = 14.0
+        self.stall_mps = 0.0
         report = MODELS / name / "performance.json"
         if report.exists():
-            self.stall = json.loads(report.read_text())["alpha_peak_deg"]
+            perf = json.loads(report.read_text())
+            self.stall = perf["alpha_peak_deg"]
+            self.stall_mps = float(perf.get("stall_mps", 0.0))
 
     def position(self):
         f = self.f
@@ -134,6 +140,8 @@ class Simulation:
             self.collision="Hard landing"
         if h<-.015:
             self.collision="Ground impact"
+        self.stats.update(DT, x, h, z, f["velocities/vtrue-fps"]*FT, bool(f["gear/wow"]),
+                          airborne, sink_before, self.collision)
         if self.collision: self.done = True
         if self.pilot and self.step >= round(120 * self.cfg["seconds"]):
             self.done = True
@@ -177,6 +185,8 @@ class Simulation:
             "thr": self.controls[3],
             "wow": bool(f["gear/wow"]),
             "stall": self.stall,
+            "stall_mps": self.stall_mps,
+            "stats": self.stats.summary(),
         }
         if not all(
             math.isfinite(x)
