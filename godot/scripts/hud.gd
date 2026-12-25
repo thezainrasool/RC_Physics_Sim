@@ -10,7 +10,7 @@ const TICK := Color(1, 1, 1, 0.92)
 const GREEN := Color("39d353")
 const YELLOW := Color("f5d142")
 const RED := Color("ff4d4d")
-const BLUE := Color("2f6db5")
+const BLUE := Color("101113")
 const SHADOW := Color(0, 0, 0, 0.45)
 
 var drag := preload("res://scripts/mouse_stick.gd").new()
@@ -49,7 +49,7 @@ func _ready():
     bar.size = Vector2(1280, 150)
     bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(bar)
-    nameplate = caption(self, 896, 18, 362, "RC FLIGHT", 15, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
+    nameplate = caption(self, 896, 18, 362, "AEROBENCH", 15, Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT)
     status = caption(self, 896, 40, 362, "CONNECTING", 11, Color(1, 1, 1, 0.72), HORIZONTAL_ALIGNMENT_RIGHT)
     source = caption(self, 896, 58, 362, "KEYBOARD", 11, Color(1, 1, 1, 0.72), HORIZONTAL_ALIGNMENT_RIGHT)
     conditions_label = caption(self, 20, 214, 300, "", 11, Color(1, 1, 1, 0.8), HORIZONTAL_ALIGNMENT_CENTER)
@@ -399,7 +399,7 @@ class Toolbar extends Control:
             var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 20
             var box := Rect2(r.get_center().x - w * 0.5, r.end.y + 12, w, 24)
             draw_colored_polygon(PackedVector2Array([Vector2(r.get_center().x - 6, r.end.y + 5), Vector2(r.get_center().x + 6, r.end.y + 5), Vector2(r.get_center().x, r.end.y + 11)]), Color(1, 1, 1, a))
-            draw_style_box(tile(Color(0.55, 0.68, 0.82, 0.92 * a), 3, Color(1, 1, 1, 0.8 * a)), box)
+            draw_style_box(tile(Color(BLUE, 0.92 * a), 3, Color(1, 1, 1, 0.8 * a)), box)
             draw_string(f, box.position + Vector2(10, 17), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, a))
 
     func tile(color: Color, radius := 6, border := Color(0, 0, 0, 0)) -> StyleBoxFlat:

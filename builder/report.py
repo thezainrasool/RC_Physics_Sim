@@ -104,6 +104,8 @@ def report(path, p, m, a, v):
     if p.get("balance"):
         k = p["balance"]["component"]
         lines.append(f"Balanced {k} x = {m['positions'][k][0]:.5f} m")
-    (path / "performance.json").write_text(json.dumps(stats, indent=2, allow_nan=False))
+    (path / "performance.json").write_text(
+        json.dumps(stats, indent=2, allow_nan=False), encoding="utf8"
+    )
     (path / "preflight_report.txt").write_text("\n".join(lines) + "\n", encoding="utf8")
     print(*lines, sep="\n")

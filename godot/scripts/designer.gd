@@ -74,7 +74,7 @@ func start_from(key: String):
     if not str(doc.plane.name).begins_with("studio_"):
         doc.plane.name = unique_name("studio_my_" + str(doc.plane.name).split("_")[0])
     doc.plane.erase("comment")
-    if not doc.plane.has("colors"): doc.plane["colors"] = {"primary": "#EEEEEE", "accent": "#2F6DB5"}
+    if not doc.plane.has("colors"): doc.plane["colors"] = {"primary": "#EEEEEE", "accent": "#2525C9"}
     name_edit.text = display_name(doc.plane.name)
     built = {}
     show_tab(tab)
@@ -109,7 +109,7 @@ func build_ui():
     body = Control.new()
     body.size = Vector2(1280, 720)
     add_child(body)
-    block(0, 0, 1280, 720, "15171b")
+    block(0, 0, 1280, 720, "101113")
     # Preview, right of the panel.
     var holder_ui := SubViewportContainer.new()
     holder_ui.stretch = true
@@ -121,8 +121,8 @@ func build_ui():
     holder_ui.gui_input.connect(preview_input)
     make_stage()
     # Top bar.
-    block(0, 0, 1280, 64, "0f1114")
-    block(0, 63, 1280, 1, "2a2e35")
+    block(0, 0, 1280, 64, "101113")
+    block(0, 63, 1280, 1, "2e3136")
     label_at(24, 18, 220, "Aircraft builder", 22, Color.WHITE)
     label_at(236, 24, 70, "Name", 14, SOFT)
     name_edit = LineEdit.new()
@@ -139,8 +139,8 @@ func build_ui():
     build_button = button(1014, 14, 116, "Build", func(): build_design(false))
     fly_button = button(1138, 14, 118, "Build and fly", func(): build_design(true), true)
     # Left panel.
-    block(0, 64, PANEL_W, 656, "1b1e23")
-    block(PANEL_W - 1, 64, 1, 656, "2a2e35")
+    block(0, 64, PANEL_W, 656, "1a1c1f")
+    block(PANEL_W - 1, 64, 1, 656, "2e3136")
     var x := 24.0
     for t in TABS:
         var b := Button.new()
@@ -153,7 +153,7 @@ func build_ui():
         put(b, x, 78, 62, 34)
         tab_buttons[t] = b
         x += 64
-    block(24, 113, PANEL_W - 48, 1, "2a2e35")
+    block(24, 113, PANEL_W - 48, 1, "2e3136")
     var scroll := ScrollContainer.new()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     put(scroll, 24, 124, PANEL_W - 36, 580)
@@ -162,7 +162,7 @@ func build_ui():
     rows_box.add_theme_constant_override("separation", 6)
     scroll.add_child(rows_box)
     # Numbers under the preview.
-    block(PANEL_W, 534, 1280 - PANEL_W, 1, "2a2e35")
+    block(PANEL_W, 534, 1280 - PANEL_W, 1, "2e3136")
     label_at(PANEL_W + 28, 548, 300, "Quick estimates", 14, SOFT)
     stats = label_at(PANEL_W + 28, 572, 380, "", 15, FG)
     stats.size.y = 130
@@ -180,14 +180,14 @@ func build_ui():
 
 func field_skin(e: LineEdit):
     var s := StyleBoxFlat.new()
-    s.bg_color = Color("101215")
+    s.bg_color = Color("25282c")
     s.set_border_width_all(1)
-    s.border_color = Color("343941")
+    s.border_color = Color("3a3e44")
     s.set_corner_radius_all(2)
     s.content_margin_left = 10
     s.content_margin_right = 8
     var f := s.duplicate()
-    f.border_color = Color("6e9fe0")
+    f.border_color = Color("dfff53")
     e.add_theme_stylebox_override("normal", s)
     e.add_theme_stylebox_override("focus", f)
     e.add_theme_font_override("font", font("body"))
@@ -488,7 +488,7 @@ func make_stage():
     var env := WorldEnvironment.new()
     var e := Environment.new()
     e.background_mode = Environment.BG_COLOR
-    e.background_color = Color("23272e")
+    e.background_color = Color("25282c")
     e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     e.ambient_light_color = Color("c8d0da")
     e.ambient_light_energy = 0.55
@@ -511,7 +511,7 @@ func make_stage():
     disc.height = 0.002
     floor_mesh.mesh = disc
     var m := StandardMaterial3D.new()
-    m.albedo_color = Color("2b3038")
+    m.albedo_color = Color("2a2d31")
     m.roughness = 1.0
     floor_mesh.material_override = m
     view.add_child(floor_mesh)

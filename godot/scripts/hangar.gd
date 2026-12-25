@@ -53,12 +53,12 @@ func build_hangar(stats: Dictionary):
     body = Control.new()
     body.size = Vector2(1280,720)
     add_child(body)
-    block(0,0,1280,720,"0a1622f2")
-    label_at(66,24,800,"Hangar",32)
-    label_at(67,68,1050,"Paused. Esc to resume.",14,SOFT)
+    block(0,0,1280,720,"101113")
+    label_at(46,24,800,"Hangar",32)
+    label_at(46,68,1050,"Paused. Esc to resume.",14,SOFT)
     button(1074,36,158,"Resume",func(): resume_flight.emit(),true)
     # Next flight.
-    card(46,112,620,470,"112639")
+    card(46,112,620,470,"1a1c1f")
     label_at(70,130,560,"Next flight",17,FG)
     label_at(70,170,170,"Aircraft",16,SOFT)
     pick(240,162,402,models.map(pretty),models.find(choice.model),func(i): choice.model=models[i]; refresh_preview())
@@ -72,7 +72,7 @@ func build_hangar(stats: Dictionary):
     button(70,520,276,"Restart current",func(): fly.emit("", "", -1))
     button(366,520,276,"Fly selection",func(): fly.emit(choice.model,choice.case,choice.preset),true)
     # Sound and graphics.
-    card(686,112,546,256,"112639")
+    card(686,112,546,256,"1a1c1f")
     label_at(710,130,500,"Sound and graphics",17,FG)
     setting_slider(710,160,"Master volume","master")
     setting_slider(710,194,"Motor","motor")
@@ -83,7 +83,7 @@ func build_hangar(stats: Dictionary):
     button(968,308,116,"Graphics  "+prefs.quality,func(): prefs.quality="low" if prefs.quality=="high" else "high"; changed(); build_hangar(stats))
     button(1090,308,118,"Motion  "+("reduced" if prefs.get("reduce_motion",false) else "full"),func(): prefs.reduce_motion=not prefs.get("reduce_motion",false); changed(); build_hangar(stats))
     # This flight.
-    card(686,384,546,198,"112639")
+    card(686,384,546,198,"1a1c1f")
     label_at(710,400,300,"This flight",17,FG)
     summary = label_at(710,428,500,describe(stats),15,FG)
     summary.size.y = 104
@@ -103,7 +103,7 @@ func setting_slider(x,y,title,key):
     bar.value = prefs[key]
     bar.focus_mode = Control.FOCUS_NONE
     for part in ["slider","grabber_area","grabber_area_highlight"]:
-        var track: StyleBoxFlat = style({"slider":"3a3f47","grabber_area":"2f6db5","grabber_area_highlight":"4a8ad6"}[part])
+        var track: StyleBoxFlat = style({"slider":"3a3e44","grabber_area":"dfff53","grabber_area_highlight":"ecff8f"}[part])
         track.set_corner_radius_all(3)
         track.content_margin_top = 3
         track.content_margin_bottom = 3

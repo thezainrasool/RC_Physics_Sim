@@ -1,13 +1,14 @@
 extends CanvasLayer
 # All edits stay in a draft until the user chooses Save & use.
 signal close_setup(applied: bool)
-const FG = Color("eceef1")
-const SOFT = Color("9aa0a8")
-const TEAL = Color("c9ced6")
-const ACCENT = Color("2f6db5")
+const FG = Color("f2f3f4")
+const SOFT = Color("a4a8ae")
+const TEAL = Color("dfff53")
+const ACCENT = Color("dfff53")
+const INK = Color("14160a")   # text on lime
 const AMBER = Color("ffd08b")
-const RED = Color("ff7a7a")
-const GREEN = Color("7be08f")
+const RED = Color("ff9b9b")
+const GREEN = Color("dfff53")
 # v1.2 design system: one strong ease-out for everything that enters, short
 # durations, motion only on rare or occasional surfaces (never on keyboard-
 # opened panels), and a reduced-motion switch that keeps fades only.
@@ -105,10 +106,9 @@ static func use_menu_font():
     if _system == null: _system = ThemeDB.fallback_font
     ThemeDB.fallback_font = font("body")
 
-# Desaturate a tint: menus are neutral grey, blue only marks actions.
-static func neutral(tint) -> Color:
-    var c := Color(tint)
-    return Color.from_hsv(0.6, 0.12, minf(1.0, c.v * 1.05), c.a)
+# AeroBench dark theme: 101113 pages, 1a1c1f cards, 25282c fields, near-white
+# text. Lime dfff53 (from packaging/brand) is kept for the mark, the primary
+# action, slider levels, live readings and chart lines. Nothing else is coloured.
 
 # Entrance for occasional surfaces: fade + small rise, strong ease-out,
 # interruptible (kills the running tween and starts from the current value).
@@ -128,10 +128,10 @@ func enter(node: CanvasItem, rise:=12.0, delay:=0.0, duration:=0.24):
     return t
 
 # A rounded surface. Large boxes become cards; thin strips stay flat rules.
-func card(x,y,w,h,tint:="112639",border:="ffffff14",radius:=2):
+func card(x,y,w,h,tint:="1a1c1f",border:="ffffff00",radius:=2):
     var p := Panel.new()
     var sb := StyleBoxFlat.new()
-    sb.bg_color = neutral(tint)
+    sb.bg_color = Color(tint)
     sb.set_corner_radius_all(radius)
     sb.set_border_width_all(1)
     sb.border_color = Color(border)
@@ -150,7 +150,7 @@ func block(x,y,w,h,tint):
     if w>=60 and h>=40 and not (x==0 and y==0):
         return card(x,y,w,h,tint)
     var node = ColorRect.new()
-    node.color = neutral(tint) if not Color(tint).is_equal_approx(Color("8cc4ff")) else Color(tint)
+    node.color = Color(tint)
     node.mouse_filter = Control.MOUSE_FILTER_IGNORE
     return put(node,x,y,w,h)
 
@@ -170,15 +170,15 @@ func skin(b,primary=false):
     b.focus_mode = Control.FOCUS_NONE
     b.add_theme_font_size_override("font_size",15)
     b.add_theme_font_override("font",font("heading") if primary else font("body"))
-    var ink := Color.WHITE if primary else FG
+    var ink := INK if primary else FG
     b.add_theme_color_override("font_color",ink)
     b.add_theme_color_override("font_hover_color",ink if primary else Color.WHITE)
     b.add_theme_color_override("font_pressed_color",ink if primary else Color.WHITE)
-    b.add_theme_stylebox_override("normal",style("2f6db5" if primary else "262a30", "2f6db5" if primary else "3a3f47"))
-    b.add_theme_stylebox_override("hover",style("3a7bc8" if primary else "30353c", "3a7bc8" if primary else "5a616b"))
-    b.add_theme_stylebox_override("pressed",style("285e9e" if primary else "1d2025", "285e9e" if primary else "5a616b"))
-    b.add_theme_stylebox_override("disabled",style("1d2025","2a2e35"))
-    b.add_theme_color_override("font_disabled_color",Color("5d7286"))
+    b.add_theme_stylebox_override("normal",style("dfff53" if primary else "25282c", "dfff53" if primary else "3a3e44"))
+    b.add_theme_stylebox_override("hover",style("ecff8f" if primary else "33373d", "ecff8f" if primary else "6b7078"))
+    b.add_theme_stylebox_override("pressed",style("c6e63c" if primary else "0a0b0c", "c6e63c" if primary else "6b7078"))
+    b.add_theme_stylebox_override("disabled",style("25282c","2e3136"))
+    b.add_theme_color_override("font_disabled_color",Color("6f747b"))
     # Press feedback: 0.97 on press, back on release. Pivot stays centred.
     b.resized.connect(func(): b.pivot_offset = b.size/2.0)
     b.button_down.connect(func(): press(b,0.97,0.1))
@@ -208,10 +208,10 @@ func pick(x,y,w,items,index,cb):
     b.select(index)
     # Dropdown list in the same material as the panels.
     var menu: PopupMenu = b.get_popup()
-    var sheet: StyleBoxFlat = style("1d2025","3a3f47")
+    var sheet: StyleBoxFlat = style("25282c","3a3e44")
     sheet.set_content_margin_all(6)
     menu.add_theme_stylebox_override("panel",sheet)
-    menu.add_theme_stylebox_override("hover",style("2f6db5"))
+    menu.add_theme_stylebox_override("hover",style("33373d"))
     menu.add_theme_color_override("font_color",FG)
     menu.add_theme_color_override("font_hover_color",Color.WHITE)
     menu.add_theme_font_size_override("font_size",15)
@@ -226,9 +226,9 @@ func slider(x,y,w,c,key,lo,hi):
     bar.max_value = hi
     bar.step = 1
     bar.value = c[key]
-    bar.add_theme_stylebox_override("slider",style("3a3f47"))
-    bar.add_theme_stylebox_override("grabber_area",style("2f6db5"))
-    bar.add_theme_stylebox_override("grabber_area_highlight",style("3a7bc8"))
+    bar.add_theme_stylebox_override("slider",style("3a3e44"))
+    bar.add_theme_stylebox_override("grabber_area",style("dfff53"))
+    bar.add_theme_stylebox_override("grabber_area_highlight",style("ecff8f"))
     for part in ["slider","grabber_area","grabber_area_highlight"]:
         var track = bar.get_theme_stylebox(part)
         track.content_margin_top=2
@@ -240,6 +240,14 @@ func slider(x,y,w,c,key,lo,hi):
     value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     bar.value_changed.connect(func(v): c[key]=int(v); value.text=str(int(v)))
     put(bar,x,y,w-39,18)
+
+func lime_track(bar: HSlider):
+    for part in ["slider","grabber_area","grabber_area_highlight"]:
+        var track: StyleBoxFlat = style({"slider":"3a3e44","grabber_area":"dfff53","grabber_area_highlight":"ecff8f"}[part])
+        track.set_content_margin_all(0)
+        track.content_margin_top = 3
+        track.content_margin_bottom = 3
+        bar.add_theme_stylebox_override(part, track)
 
 func axis_name(i):
     if selected.begins_with("pad") and i<6:
@@ -274,9 +282,9 @@ func build():
     sweep = []
     device_list = radio.devices.keys()
     var local = selected in radio.LOCAL
-    block(0,0,1280,720,"0b1826")
-    label_at(66,28,490,"Flight controls",30)
-    label_at(67,66,800,"Input setup. Paused.",14,SOFT)
+    block(0,0,1280,720,"101113")
+    label_at(46,28,490,"Flight controls",30)
+    label_at(46,66,800,"Input setup. Paused.",14,SOFT)
     button(930,39,142,"Defaults",func(): draft=radio.defaults(selected); build())
     button(1084,39,150,"Cancel   Esc",func(): close_setup.emit(false))
     label_at(46,104,500,"Input device",14,SOFT)
@@ -295,19 +303,19 @@ func build():
         label_at(473,107,520,"Quick switch",14,SOFT)
         label_at(473,137,530,"K   Keyboard        J   Mouse        G   Gamepad",16)
     button(989,130,245,"Preview   /   "+("High rates" if preview_high else "Low rates"),toggle_preview)
-    block(46,193,1188,274,"102436")
-    block(46,193,1188,43,"192f42")
-    for pair in [[64,"CHANNEL"],[225,"INPUT"],[457,"REVERSE"],[560,"DEAD %"],[687,"EXPO %"],[819,"LOW %"],[956,"HIGH %"],[1089,"TRIM %"]]:
+    block(46,193,1188,274,"1a1c1f")
+    block(46,193,1188,43,"25282c")
+    for pair in [[64,"Channel"],[225,"Input"],[457,"Reverse"],[560,"Dead %"],[687,"Expo %"],[819,"Low %"],[956,"High %"],[1089,"Trim %"]]:
         label_at(pair[0],202,133,pair[1],13,SOFT)
     for i in range(4):
         var y = 236+i*57
         var c = draft.channels[i]
-        if i: block(64,y,1149,1,"21374b")
+        if i: block(64,y,1149,1,"2e3136")
         label_at(64,y+5,101,radio.LABELS[i],16)
         var reading = label_at(146,y+6,64,"0%",14,TEAL)
         reading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-        block(64,y+37,145,5,"304658")
-        var meter = block(64,y+37,0,5,"8cc4ff")
+        block(64,y+37,145,5,"0a0b0c")
+        var meter = block(64,y+37,0,5,"dfff53")
         rows.append([reading,meter])
         if local:
             var desc = ["A   /   D","↑   /   ↓","Q   /   E","W   /   S"]
@@ -342,7 +350,7 @@ func build():
         label_at(46,484,650,"Try the controls",17,FG)
         label_at(46,512,1100,"Hold the flight keys to preview output. F toggles rates during flight. Shift temporarily selects high rates.",16)
         label_at(46,541,1100,"Drag here to test the mouse. Release to center. Scroll during flight to change power." if selected=="mouse" else "Choose Mouse + keyboard for drag steering, or connect a controller to map its axes.",15,SOFT)
-    block(46,601,1188,1,"304459")
+    block(46,601,1188,1,"0a0b0c")
     hint = label_at(46,632,955,"",16,TEAL)
     saving = button(1023,625,211,"Save & use",apply,true)
     message("Changes apply when saved. Press P to resume flight.")

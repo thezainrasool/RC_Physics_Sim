@@ -1,4 +1,4 @@
-# RC Flight Simulator | Development handoff
+# AeroBench (RC Flight Simulator) | Development handoff
 
 **Baseline** · [v0.7 source snapshot](https://github.com/thezainrasool/RC_Physics_Sim/commit/b1c035f6406d03bfe8bad54db55e276e4ffdc498) on main. The repository began with this import. Earlier milestones below describe development history, not Git tags. No v0.8 code is in this baseline.
 
@@ -50,6 +50,8 @@ PowerShell equivalents for setup are `py -3.12 -m venv .venv`, `.\.venv\Scripts\
 | v0.9 | builder/flight_checks.py: hands-off trim, full-up stall, adverse yaw and roll power for both references, all passing and audited by acceptance.py. Host costs about 35 µs per step. |
 | v1.0 | packaging/build_bundle.py builds standalone Windows and Linux bundles (Python 3.12 + runtime wheels + Godot 4.8; 109 and 126 MB zipped). The Linux bundle passed smoke and all five demos in a clean environment. The Windows bundle is cross-built and still untested on Windows. See docs/RELEASE.md. |
 | v1.1 | Windows `RC Flight Simulator.exe` launcher (packaging/launcher, MinGW) and icon; the bundle is now exe + README + app/. Launcher start screen (godot/scripts/launcher.gd), onboard/orbit cameras, synthesised sound effects, smoke/dust effects (effects.gd), F11, and `run_sim.py --record` (movie writer + lockstep host). Checks: godot/check_launcher.gd. |
+| v1.3 | In-app aircraft builder (godot/scripts/designer.gd + design_cli.py, reusing designer.py), battery endurance (udp_bridge/battery.py), flight report (flight_log.gd, debrief.gd), round-gauge HUD (hud.gd). Bundles ship the builder with CasADi solver plugins pruned. |
+| v1.4 | Renamed AeroBench. Dark theme with lime accent; palette notes in setup.gd, artwork from packaging/brand via make_icon.py. Website in docs/index.html. |
 
 **Original acceptance gates** · M0 chose the UDP fallback. Transmitter visibility and the M1 hands-on Rascal circuit remain unverified. M2 generation works. M3 integration works with two outstanding validation misses. M4 is partially implemented. M5 export remains open. Treat the original brief as intent and keep these gaps visible even though the version sequence advanced.
 
@@ -118,7 +120,7 @@ Reference inertia alone yielded ~149.74°/s. Also substituting the aileron momen
 | Field rendering | With display and render dependencies, run `python tests/render_field.py field-check` then `python tests/check_field.py field-check`. Inspect frame 206. Use the full reel for flash checks. |
 | Hangar, launcher, cameras, audio, effects | `godot --headless --audio-driver Dummy --path godot --script res://check_hangar.gd` and `res://check_launcher.gd` |
 | Flight checks | `python builder/flight_checks.py` then `python builder/acceptance.py` |
-| Bundles | `python -m pytest -q tests/test_bundle.py`, then `python packaging/build_bundle.py --target linux`, extract it to an empty folder and run `./rc-flight-sim.sh --headless --smoke` and `--verify-demos` |
+| Bundles | `python -m pytest -q tests/test_bundle.py`, then `python packaging/build_bundle.py --target linux`, extract it to an empty folder and run `./aerobench.sh --headless --smoke` and `--verify-demos` |
 | Studio | `python -m pytest -q tests/test_designer.py`, then manually test import, invalid balance, duplicate, save/reopen, preview, all section plots, failed rebuild and launch. Browser checks are separate from pytest. |
 
 For calm reference, live takeoff ends after 720 steps at ~12.57 m AGL (v0.7.1). The five demos span 9,720 steps. CSV rows are pre-step, so the last live sample is one step later. On landing, CG rests ~0.14 m above ground. See [recorded end states](docs/LIVE-FLIGHT.md) before changing tolerances.

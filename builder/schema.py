@@ -30,7 +30,7 @@ def positive(d, *keys):
 
 def load(path):
     path = Path(path)
-    p = yaml.safe_load(path.read_text())
+    p = yaml.safe_load(path.read_text(encoding="utf8"))
     try:
         require(re.fullmatch("[A-Za-z0-9_-]+", p["name"]), "Invalid aircraft name")
         options = p.setdefault("analysis", {})

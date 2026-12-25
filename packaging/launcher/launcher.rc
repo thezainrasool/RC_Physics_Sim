@@ -2,8 +2,8 @@
 1 ICON "app.ico"
 1 24 "launcher.manifest"
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION 1,4,0,0
+PRODUCTVERSION 1,4,0,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -12,12 +12,12 @@ BEGIN
     BLOCK "040904B0"
     BEGIN
       VALUE "CompanyName", "RC Physics Sim"
-      VALUE "FileDescription", "RC Flight Simulator"
-      VALUE "FileVersion", "1.1.0"
+      VALUE "FileDescription", "AeroBench"
+      VALUE "FileVersion", "1.4.0"
       VALUE "InternalName", "RCFlightSimulator"
-      VALUE "OriginalFilename", "RC Flight Simulator.exe"
-      VALUE "ProductName", "RC Flight Simulator"
-      VALUE "ProductVersion", "1.1.0"
+      VALUE "OriginalFilename", "AeroBench.exe"
+      VALUE "ProductName", "AeroBench"
+      VALUE "ProductVersion", "1.4.0"
     END
   END
   BLOCK "VarFileInfo"

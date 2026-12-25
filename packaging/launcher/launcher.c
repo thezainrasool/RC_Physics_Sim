@@ -1,14 +1,14 @@
-/* RC Flight Simulator.exe - starts the bundled runtime without a console.
+/* AeroBench.exe - starts the bundled runtime without a console.
  * Runs runtime\python\pythonw.exe run_sim.py [args] from the folder the exe
  * is in, waits, and shows the end of logs\last-run.log if startup fails.
- * Build: x86_64-w64-mingw32-gcc -municode -mwindows -O2 launcher.c res.o -o "RC Flight Simulator.exe"
+ * Build: x86_64-w64-mingw32-gcc -municode -mwindows -O2 launcher.c res.o -o "AeroBench.exe"
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
 #include <wchar.h>
 
-#define TITLE L"RC Flight Simulator"
+#define TITLE L"AeroBench"
 
 static void fail(const wchar_t *msg) {
     MessageBoxW(NULL, msg, TITLE, MB_OK | MB_ICONERROR);
@@ -53,7 +53,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE prev, PWSTR cmd, int show) {
     (void)h; (void)prev; (void)cmd; (void)show;
     HANDLE once = CreateMutexW(NULL, TRUE, L"Local\\RCFlightSimulator.Instance");
     if (once && GetLastError() == ERROR_ALREADY_EXISTS) {
-        fail(L"RC Flight Simulator is already running.\nClose the other window first.");
+        fail(L"AeroBench is already running.\nClose the other window first.");
         return 1;
     }
     wchar_t dir[MAX_PATH], python[MAX_PATH * 2], script[MAX_PATH * 2];
@@ -66,7 +66,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE prev, PWSTR cmd, int show) {
     swprintf(python, MAX_PATH * 2, L"%ls\\runtime\\python\\pythonw.exe", app);
     swprintf(script, MAX_PATH * 2, L"%ls\\run_sim.py", app);
     if (!exists(python) || !exists(script)) {
-        fail(L"Files are missing next to RC Flight Simulator.exe.\n\n"
+        fail(L"Files are missing next to AeroBench.exe.\n\n"
              L"Extract the WHOLE zip to a normal folder (for example Documents) "
              L"and start the exe from there, not from inside the zip.");
         return 1;

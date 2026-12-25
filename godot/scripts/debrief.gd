@@ -5,8 +5,8 @@ extends "res://scripts/hangar.gd"
 signal fly_again
 signal to_hangar
 
-const LINE := Color("8cc4ff")
-const REF := Color("ffd08b")
+const LINE := Color("dfff53")
+const REF := Color("a4a8ae")
 
 class Chart extends Control:
     var xs := PackedFloat32Array()
@@ -14,7 +14,7 @@ class Chart extends Control:
     var ref := NAN
     var lo := 0.0
     var hi := 1.0
-    var color := Color("8cc4ff")
+    var color := Color("dfff53")
     func setup(t: PackedFloat32Array, y: PackedFloat32Array, reference: float, floor_value: float, tint: Color):
         xs = t
         ys = y
@@ -66,7 +66,7 @@ func open_debrief(log, perf: Dictionary, title_line: String):
     enter(body, 12.0, 0.0, 0.26)
 
 func tile(x, y, w, label, value, unit, tint := FG):
-    card(x, y, w, 86, "112639")
+    card(x, y, w, 86, "1a1c1f")
     label_at(x+16, y+12, w-24, label, 14, SOFT)
     var v: Label = label_at(x+16, y+34, w-24, value, 28, tint)
     v.add_theme_font_override("font", font("number"))
@@ -77,7 +77,7 @@ func tile(x, y, w, label, value, unit, tint := FG):
         u.position.y += 14
 
 func chart(x, y, w, h, label, now_text, t, values, ref, floor_value, tint := LINE, ref_text := ""):
-    card(x, y, w, h, "112639")
+    card(x, y, w, h, "1a1c1f")
     label_at(x+16, y+12, w-140, label, 14, SOFT)
     var r: Label = label_at(x+w-136, y+10, 120, now_text, 14, FG)
     r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -105,9 +105,9 @@ func build_debrief(log, title_line: String):
     body.size = Vector2(1280,720)
     add_child(body)
     var o := report
-    block(0,0,1280,720,"0a1622f6")
-    label_at(66,24,700,"Flight report",31)
-    label_at(67,70,900,title_line,14,SOFT)
+    block(0,0,1280,720,"101113")
+    label_at(46,24,700,"Flight report",31)
+    label_at(46,70,900,title_line,14,SOFT)
     button(904,36,158,"Hangar",func(): to_hangar.emit())
     button(1074,36,158,"Fly again",func(): fly_again.emit(),true)
     # Headline numbers.
@@ -130,17 +130,17 @@ func build_debrief(log, title_line: String):
     chart(46, 204, 365, 172, "Height, m above ground", "peak %.1f" % o.peak_height, ts, log.column(1), NAN, 0.0)
     chart(425, 204, 365, 172, "Airspeed, m/s", "now %.1f" % last.call(2), ts, log.column(2), o.stall_v if o.stall_v > 0 else NAN, 0.0, LINE,
         "- - stall speed %.1f m/s" % o.stall_v if o.stall_v > 0 else "")
-    chart(46, 390, 365, 172, "Angle of attack, deg", "max %.1f" % o.alpha_max, ts, log.column(3), o.stall_a, -5.0, Color("8fb8ff"),
+    chart(46, 390, 365, 172, "Angle of attack, deg", "max %.1f" % o.alpha_max, ts, log.column(3), o.stall_a, -5.0, LINE,
         "- - stall angle %.1f°" % o.stall_a)
     if o.unlimited:
-        chart(425, 390, 365, 172, "Electrical power, W", "peak %.0f" % o.power_peak, ts, log.column(8), NAN, 0.0, Color("c9a7ff"))
+        chart(425, 390, 365, 172, "Electrical power, W", "peak %.0f" % o.power_peak, ts, log.column(8), NAN, 0.0, LINE)
     else:
         var soc: PackedFloat32Array = log.column(9)
         for i in range(soc.size()): soc[i] *= 100.0
         chart(425, 390, 365, 172, "Battery, %", "%.0f %% left" % (o.soc_end*100.0), ts, soc, 20.0, 0.0,
             GREEN if o.soc_end > 0.2 else RED, "- - 20 % reserve")
     # Aerodynamics, battery and landing details.
-    card(804, 204, 428, 490, "112639")
+    card(804, 204, 428, 490, "1a1c1f")
     var y := 218
     label_at(824, y, 380, "Aerodynamics", 16, FG)
     y += 26
@@ -173,13 +173,13 @@ func build_debrief(log, title_line: String):
     else:
         row(824, y, 388, "Touchdown", "none" if o.grade == "" else o.grade, RED if o.grade != "" else FG)
     # Coach notes.
-    card(46, 576, 744, 118, "112639")
+    card(46, 576, 744, 118, "1a1c1f")
     label_at(66, 590, 300, "Notes", 16, FG)
     for i in range(mini(3, o.notes.size())):
         var note: Label = label_at(66, 616 + i*24, 704, "–  " + o.notes[i], 15, FG)
         note.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
         note.tooltip_text = o.notes[i]
-    label_at(824, 664, 388, "Simulation results, not measurements.", 13, Color("80868f"))
+    label_at(824, 664, 388, "Simulation results, not measurements.", 13, Color("8b9097"))
 
 func _unhandled_key_input(event):
     if visible and event.pressed and not event.echo and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:

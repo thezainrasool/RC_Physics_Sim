@@ -135,7 +135,7 @@ def validate(doc, folder):
     if len(grid.get("speeds_mps", [])) > 25 or not 1 <= doc["speed"] <= 100:
         raise ValueError("Check analysis speed (1–100 m/s).")
     file = folder / "plane.yaml"
-    file.write_text(yaml.safe_dump(p, sort_keys=False))
+    file.write_text(yaml.safe_dump(p, sort_keys=False), encoding="utf8")
     return file, schema.load(file)
 
 
@@ -189,7 +189,7 @@ def handle(action, doc):
             target = ROOT / "designs" / (name + ".json")
             target.parent.mkdir(exist_ok=True)
             draft = folder / "draft.json"
-            draft.write_text(json.dumps(doc, allow_nan=False))
+            draft.write_text(json.dumps(doc, allow_nan=False), encoding="utf8")
             draft.replace(target)
         if action == "save":
             return dict(m=m)

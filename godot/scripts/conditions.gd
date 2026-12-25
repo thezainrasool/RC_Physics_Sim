@@ -22,15 +22,15 @@ func edit(weather, index, scale):
     body=Control.new()
     body.size=Vector2(1280,720)
     add_child(body)
-    block(0,0,1280,720,"0b1826")
-    label_at(66,25,800,"Flying field",31)
-    label_at(67,65,1050,"Runway 36/18. Paused.",14,SOFT)
+    block(0,0,1280,720,"101113")
+    label_at(46,25,800,"Flying field",31)
+    label_at(46,65,1050,"Runway 36/18. Paused.",14,SOFT)
     button(1070,36,158,"Cancel    Esc",func(): visible=false)
     preset_buttons=[]
     for i in range(presets.size()):
         preset_buttons.append(button(46+239*i,111,229,presets[i].name,func(): load_preset(i)))
-    block(46,172,647,407,"112639")
-    block(713,172,516,407,"112639")
+    block(46,172,647,407,"1a1c1f")
+    block(713,172,516,407,"1a1c1f")
     label_at(68,189,440,"Weather at field elevation",17,FG)
     controls.clear()
     var fields=[["wind","Steady wind",0,10,.25,"m/s"],["direction","From",0,360,5,"°"],["gust","Gust increase",0,5,.25,"m/s"],["turbulence","Turbulence",0,2,.1,"m/s"],["temperature","Air temperature",-15,45,1,"°C"],["elevation","Field elevation",0,3000,50,"m"]]
@@ -45,6 +45,7 @@ func edit(weather, index, scale):
     pick(741,425,460,["Threshold   ·   west side","Midfield   ·   west side","Far end   ·   west side","Close inspection"],pad_index,func(i): pad_index=i)
     label_at(741,477,450,"Camera magnification",14,SOFT)
     var mag=HSlider.new()
+    lime_track(mag)
     mag.min_value=.6
     mag.max_value=2.0
     mag.step=.05
@@ -62,6 +63,7 @@ func add_control(f,y):
     var k=f[0]
     label_at(68,y,184,f[1],16)
     var bar=HSlider.new()
+    lime_track(bar)
     bar.min_value=f[2]
     bar.max_value=f[3]
     bar.step=f[4]
@@ -89,7 +91,7 @@ func refresh_weather():
     for i in range(presets.size()):
         var active = presets[i].values==draft
         preset_buttons[i].add_theme_color_override("font_color",TEAL if active else FG)
-        preset_buttons[i].add_theme_stylebox_override("normal",style("2f6db5","8cc4ff") if active else style("262a30","3a3f47"))
+        preset_buttons[i].add_theme_stylebox_override("normal",style("33373d","dfff53") if active else style("25282c","3a3e44"))
     var a=deg_to_rad(draft.direction)
     var wind=draft.wind
     var along=wind*cos(a)
@@ -97,7 +99,7 @@ func refresh_weather():
     var head="Tailwind" if along<-.01 else "Headwind"
     var side="From left" if cross<-.01 else "From right"
     field_label.text="FROM   %03d°\n\n%s    %.1f m/s\n%s    %.1f m/s\nWind + gust  %.1f m/s"%[int(draft.direction)%360,head,absf(along),side,absf(cross),wind+draft.gust]
-    effect.text="Ground effect     "+("ON" if draft.ground_effect else "OFF")
+    effect.text="Ground effect     "+("on" if draft.ground_effect else "off")
     windrose.heading=a
     windrose.calm=wind+draft.gust==0
     windrose.queue_redraw()

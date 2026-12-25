@@ -1,5 +1,15 @@
 # Release notes and packaging
 
+See [CHANGELOG.md](../CHANGELOG.md) for what changed in every version.
+
+## v1.4.0 (2026-12-23)
+
+- **Packages** include the builder. CasADi's optimisation solvers are left out because the builder never loads them.
+- **Backend for the in-app builder:** `design_cli.py` runs as its own process and reuses `designer.py`'s validation and staged publishing. The flight host still imports only JSBSim and numpy. It rescans aircraft when asked for one it does not know.
+- **Theme:** colours are set in `godot/scripts/setup.gd`; logo sources are in `packaging/brand`; `packaging/icon/make_icon.py` regenerates the icon and launcher artwork (needs cairosvg).
+- **Website:** `docs/index.html`, served by GitHub Pages from the `/docs` folder.
+- **Still open:** the Windows program has not been tested by its builder on a Windows PC, the repository has no licence file, and the two Rascal acceptance items below remain.
+
 ## v1.1 (2026-12-22)
 
 - **Windows app:** unzip and double-click `RC Flight Simulator.exe`. It is a small native launcher (`packaging/launcher`, cross-built with MinGW) with the app icon and version info. It starts the bundled Python and Godot without a console window, allows only one copy, and if startup fails shows the end of `app\logs\last-run.log`. Everything else sits in `app\`. A console script is kept for troubleshooting.

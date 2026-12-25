@@ -25,7 +25,7 @@ func record(s: Dictionary):
         return
     last_t = t
     var b: Dictionary = s.get("battery",{})
-    rows.append([t, s.get("alt_m",0.0), s.get("speed",0.0), s.get("alpha",0.0), s.get("nz",1.0),
+    rows.append([t, s.get("alt_m",0.0), s.get("speed",0.0), (s.get("alpha",0.0) if s.get("speed",0.0) > 3.0 else 0.0), s.get("nz",1.0),
         s.get("cl",0.0), s.get("cd",0.0), s.get("vs",0.0), s.get("power_w",0.0),
         b.get("soc",1.0), s.get("thr",0.0), s.get("wow",true)])
 

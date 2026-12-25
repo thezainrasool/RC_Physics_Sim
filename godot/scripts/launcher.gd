@@ -13,11 +13,18 @@ const STATIONS = ["Runway threshold","Midfield","Far end","Close inspection"]
 var card_text: Label
 var card_title: Label
 
-static func logo() -> Texture2D:
-    # Loaded from bytes: the project ships without an import cache.
+# Brand artwork, loaded from bytes: the project ships without an import cache.
+func picture(name: String, x, y, w, h):
     var img := Image.new()
-    if img.load_png_from_buffer(FileAccess.get_file_as_bytes("res://icon.png"))!=OK: return null
-    return ImageTexture.create_from_image(img)
+    if img.load_png_from_buffer(FileAccess.get_file_as_bytes("res://brand/%s.png" % name)) != OK: return
+    img.generate_mipmaps()
+    var rect := TextureRect.new()
+    rect.texture = ImageTexture.create_from_image(img)
+    rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+    rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    put(rect, x, y, w, h)
 
 func open_launcher(model: String, values: Dictionary, controller):
     radio = controller
@@ -54,7 +61,7 @@ func build_launcher(animate := false):
     right.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(right)
     body = right
-    card(848,486,408,210,"0b1826e6")
+    card(848,486,408,210,"101113")
     card_title = label_at(870,500,370,"",24)
     card_text = label_at(870,540,370,"",14,FG)
     card_text.size.y = 150
@@ -64,14 +71,11 @@ func build_launcher(animate := false):
     left.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(left)
     body = left
-    card(24,24,592,672,"0b1826f2")
-    var icon := TextureRect.new()
-    icon.texture = logo()
-    icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    put(icon,48,46,72,72)
-    label_at(136,48,460,"RC Flight Simulator",32)
-    label_at(138,92,460,"Version "+str(ProjectSettings.get_setting("application/config/version","1.2")),12,TEAL)
+    card(24,24,592,672,"101113")
+    picture("symbol",48,42,84,76)
+    picture("wordmark",148,54,308,42)
+    var version = label_at(476,76,116,"Version "+str(ProjectSettings.get_setting("application/config/version","")),13,SOFT)
+    version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     label_at(48,140,544,"Aircraft",14,SOFT)
     button(456,162,136,"Design new",func(): open_designer.emit(choice.model))
     pick(48,162,400,models.map(pretty),models.find(choice.model),func(i): choice.model=models[i]; refresh_card())
@@ -111,7 +115,7 @@ func build_launcher(animate := false):
     fly_button.size.y = 56
     var quit_button = button(420,598,172,"Quit",func(): quit_app.emit())
     quit_button.size.y = 56
-    label_at(48,664,560,"Enter to fly.  F11 for full screen.  In flight, Esc opens the hangar.",13,Color("80868f"))
+    label_at(48,664,560,"Enter to fly.  F11 for full screen.  In flight, Esc opens the hangar.",13,Color("8b9097"))
     body = root
     refresh_card()
     if animate:

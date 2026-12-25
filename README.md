@@ -1,6 +1,20 @@
-# RC Flight Simulator · v1.1
+# AeroBench
 
-**Just want to fly?** Download the standalone bundle for your platform, extract it to a writable folder and double-click *RC Flight Simulator.exe* (Windows) or run *rc-flight-sim.sh* (Linux). A launcher opens: choose aircraft, start, weather, camera, controls, display and sound, then press FLY. No Python or Godot install is needed. See [release notes](docs/RELEASE.md) for what changed since v0.7 and how bundles are built. The sections below describe the full source install with Flight Studio.
+Design an RC plane from its dimensions, get its aerodynamics, and fly it before you build it.
+
+![AeroBench flight view](docs/site/loop.jpg)
+
+**Download:** get the Windows or Linux zip from [Releases](https://github.com/thezainrasool/RC_Physics_Sim/releases). Extract it to a normal folder, then double-click `AeroBench.exe` (Windows) or run `./aerobench.sh` (Linux). Nothing else needs installing.
+
+- **Build:** enter wing, tail, body, power and weight. AeroSandbox, NeuralFoil and a vortex-lattice solver produce the flight model and a matching 3D aircraft.
+- **Fly:** JSBSim runs the physics at 120 Hz and Godot 4 draws it. Use a keyboard, mouse, gamepad or USB transmitter.
+- **Review:** each flight ends with a report on stall margin, L/D, load factor, battery use and the landing.
+
+Results are preliminary estimates for training and design comparison. They are not evidence that an aircraft is airworthy.
+
+[Version history](CHANGELOG.md) · [Release notes and packaging](docs/RELEASE.md) · [Validation](docs/VALIDATION.md)
+
+The rest of this page covers the source install, including the browser-based Flight Studio, which has extra engineering charts and custom airfoil import.
 
 ## Flight Studio
 

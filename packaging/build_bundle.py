@@ -1,8 +1,8 @@
 """Standalone runtime bundle (no Python or Godot needed on the target).
 
 Layout, for one target platform:
-  RC Flight Simulator.exe   Windows launcher with icon (packaging/launcher), or
-  rc-flight-sim.sh          on Linux
+  AeroBench.exe   Windows launcher with icon (packaging/launcher), or
+  aerobench.sh          on Linux
   README-FIRST.txt
   app/runtime/python/       relocatable CPython 3.12 (python-build-standalone)
                             + runtime wheels (jsbsim, numpy, PyYAML, pygame-ce)
@@ -34,7 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "packaging" / ".cache"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 PY = "3.12.8+20241206"
 PYTHON = "https://github.com/astral-sh/python-build-standalone/releases/download/{tag}/cpython-{py}-{triple}-install_only.tar.gz"
 GODOT = "https://github.com/godotengine/godot/releases/download/4.8-stable/{name}.zip"
@@ -62,7 +62,6 @@ PROJECT = [
     "designer.py",
     "planes/aeroscout_s2.yaml",
     "planes/rascal.yaml",
-    "README.md",
     "docs/CONTROLS.md",
     "docs/FLYING-FIELD.md",
     "docs/Xbox-layout.png",
@@ -87,6 +86,7 @@ PROJECT = [
     "godot/project.godot",
     "godot/icon.png",
     "godot/fonts",
+    "godot/brand",
     "godot/showcase.gd",
     "godot/field.json",
     "godot/plane_visual.gd",
@@ -152,7 +152,7 @@ def prune_casadi(folder, target):
 
 def build(target, out):
     t = TARGETS[target]
-    name = f"RC-Flight-Simulator-{VERSION}-{target}"
+    name = f"AeroBench-{VERSION}-{target}"
     dest = out / name
     if dest.exists():
         shutil.rmtree(dest)
@@ -205,10 +205,10 @@ def build(target, out):
     copy_project(dest)
     # Launchers.
     if target == "windows":
-        launcher = ROOT / "packaging" / "launcher" / "RC Flight Simulator.exe"
+        launcher = ROOT / "packaging" / "launcher" / "AeroBench.exe"
         if shutil.which("x86_64-w64-mingw32-gcc"):
             subprocess.run(["sh", str(ROOT / "packaging" / "launcher" / "build.sh")], check=True)
-        shutil.copy2(launcher, root / "RC Flight Simulator.exe")
+        shutil.copy2(launcher, root / "AeroBench.exe")
         # Console fallback for troubleshooting: shows Python and Godot output.
         (dest / "Start with console (troubleshooting).cmd").write_text(
             '@echo off\r\ncd /d "%~dp0"\r\n'
@@ -217,14 +217,14 @@ def build(target, out):
             'pause\r\n'
         )
     else:
-        sh = root / "rc-flight-sim.sh"
+        sh = root / "aerobench.sh"
         sh.write_text(
             '#!/bin/sh\ncd "$(dirname "$0")/app"\nexport PYTHONNOUSERSITE=1\n'
             f'export GODOT_BIN="$PWD/runtime/godot/{t["godot"]}"\n'
             'exec ./runtime/python/bin/python3 -E -s run_sim.py "$@"\n'
         )
         sh.chmod(0o755)
-    (dest / "VERSION.txt").write_text(f"RC Flight Simulator {VERSION} ({target})\n")
+    (dest / "VERSION.txt").write_text(f"AeroBench {VERSION} ({target})\n")
     shutil.copy2(ROOT / "packaging" / "BUNDLE-README.txt", root / "README-FIRST.txt")
     shutil.copy2(ROOT / "packaging" / "THIRD-PARTY.txt", dest / "THIRD-PARTY.txt")
     dest = root

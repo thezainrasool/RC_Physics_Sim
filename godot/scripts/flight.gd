@@ -50,8 +50,17 @@ var debriefed := -1        # epoch whose report was already shown
 var ended_at := -1.0       # wall time the current flight ended
 var stopped_at := -1.0     # sim time the aircraft came to rest after landing
 
+# The app was called "RC Flight Simulator" before v1.4: carry over settings
+# and stick calibration once.
+func adopt_old_settings():
+    var old := OS.get_user_data_dir().get_base_dir().path_join("RC Flight Simulator")
+    for file in ["settings.cfg", "controls-v1.cfg"]:
+        if FileAccess.file_exists(old.path_join(file)) and not FileAccess.file_exists("user://" + file):
+            DirAccess.copy_absolute(old.path_join(file), ProjectSettings.globalize_path("user://" + file))
+
 func _ready():
     preload("res://scripts/setup.gd").use_menu_font()
+    adopt_old_settings()
     var explicit_aircraft := false
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--aircraft="):

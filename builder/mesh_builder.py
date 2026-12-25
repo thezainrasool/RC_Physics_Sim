@@ -464,5 +464,5 @@ def generate(p, path):
             scene, include_normals=True, tree_postprocessor=materials
         )
     )
-    (path / "hinges.json").write_text(json.dumps(hinges, indent=2))
+    (path / "hinges.json").write_text(json.dumps(hinges, indent=2), encoding="utf8")
     return scene
