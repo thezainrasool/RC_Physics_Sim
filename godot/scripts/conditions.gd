@@ -23,16 +23,15 @@ func edit(weather, index, scale):
     body.size=Vector2(1280,720)
     add_child(body)
     block(0,0,1280,720,"0b1826")
-    block(46,30,4,58,"57e4ca")
     label_at(66,25,800,"Flying field",31)
-    label_at(67,65,1050,"RUNWAY 36  /  18     •     SIMULATION PAUSED",13,TEAL)
+    label_at(67,65,1050,"Runway 36/18. Paused.",14,SOFT)
     button(1070,36,158,"Cancel    Esc",func(): visible=false)
     preset_buttons=[]
     for i in range(presets.size()):
         preset_buttons.append(button(46+239*i,111,229,presets[i].name,func(): load_preset(i)))
     block(46,172,647,407,"112639")
     block(713,172,516,407,"112639")
-    label_at(68,189,440,"WEATHER AT FIELD ELEVATION",14,TEAL)
+    label_at(68,189,440,"Weather at field elevation",17,FG)
     controls.clear()
     var fields=[["wind","Steady wind",0,10,.25,"m/s"],["direction","From",0,360,5,"°"],["gust","Gust increase",0,5,.25,"m/s"],["turbulence","Turbulence",0,2,.1,"m/s"],["temperature","Air temperature",-15,45,1,"°C"],["elevation","Field elevation",0,3000,50,"m"]]
     for i in range(fields.size()): add_control(fields[i],230+i*48)
@@ -42,9 +41,9 @@ func edit(weather, index, scale):
     put(windrose,752,203,182,182)
     field_label=label_at(965,225,258,"",17,FG)
     field_label.size.y=156
-    label_at(741,397,450,"PILOT STATION",13,SOFT)
+    label_at(741,397,450,"Pilot station",14,SOFT)
     pick(741,425,460,["Threshold   ·   west side","Midfield   ·   west side","Far end   ·   west side","Close inspection"],pad_index,func(i): pad_index=i)
-    label_at(741,477,450,"CAMERA MAGNIFICATION",13,SOFT)
+    label_at(741,477,450,"Camera magnification",14,SOFT)
     var mag=HSlider.new()
     mag.min_value=.6
     mag.max_value=2.0
@@ -90,7 +89,7 @@ func refresh_weather():
     for i in range(presets.size()):
         var active = presets[i].values==draft
         preset_buttons[i].add_theme_color_override("font_color",TEAL if active else FG)
-        preset_buttons[i].add_theme_stylebox_override("normal",style("154643","57e4ca") if active else style("20364a","365065"))
+        preset_buttons[i].add_theme_stylebox_override("normal",style("2f6db5","8cc4ff") if active else style("262a30","3a3f47"))
     var a=deg_to_rad(draft.direction)
     var wind=draft.wind
     var along=wind*cos(a)

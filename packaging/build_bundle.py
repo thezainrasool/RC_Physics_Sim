@@ -34,7 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "packaging" / ".cache"
-VERSION = "1.1.0"
+VERSION = "1.3.0"
 PY = "3.12.8+20241206"
 PYTHON = "https://github.com/astral-sh/python-build-standalone/releases/download/{tag}/cpython-{py}-{triple}-install_only.tar.gz"
 GODOT = "https://github.com/godotengine/godot/releases/download/4.8-stable/{name}.zip"
@@ -57,19 +57,36 @@ TARGETS = {
 PROJECT = [
     "run_sim.py",
     "requirements-runtime.txt",
+    "requirements-builder.txt",
+    "design_cli.py",
+    "designer.py",
+    "planes/aeroscout_s2.yaml",
+    "planes/rascal.yaml",
     "README.md",
     "docs/CONTROLS.md",
     "docs/FLYING-FIELD.md",
     "docs/Xbox-layout.png",
     "docs/Mouse-controls.png",
     "planes/conditions.yaml",
+    "builder/build_aircraft.py",
+    "builder/schema.py",
+    "builder/geometry.py",
+    "builder/mass_props.py",
+    "builder/aero.py",
+    "builder/vlm.py",
+    "builder/jsbsim_writer.py",
+    "builder/mesh_builder.py",
+    "builder/viewer.py",
+    "builder/report.py",
     "builder/flight.py",
     "udp_bridge/conditions.py",
     "udp_bridge/joysticks.py",
     "udp_bridge/sim_server.py",
     "udp_bridge/stats.py",
+    "udp_bridge/battery.py",
     "godot/project.godot",
     "godot/icon.png",
+    "godot/fonts",
     "godot/showcase.gd",
     "godot/field.json",
     "godot/plane_visual.gd",
@@ -106,6 +123,33 @@ def copy_project(dest):
             shutil.copy2(src, out)
 
 
+# The builder uses CasADi's core and interpolant plugins (AeroSandbox's numpy
+# layer). Optimisation solvers (IPOPT, HiGHS, Bonmin, ...) are never loaded.
+SOLVERS = ("graphmodel_onnx", "ipopt", "highs", "bonmin", "cbc", "clp", "cgl",
+           "coin", "osi", "alpaqa", "uno", "spral", "fatrop", "hpipm", "blasfeo",
+           "lacemodelica", "osqp", "qpoases", "sleqp", "daqp", "proxqp", "superscs",
+           "sundials", "mumps", "metis", "hsl", "knitro", "snopt", "worhp", "gurobi",
+           "cplex", "trlib", "madnlp", "libfmi", "tinyxml", "zip", "ampl")
+
+
+def prune_casadi(folder, target):
+    if not folder.is_dir():
+        return
+    for f in list(folder.iterdir()):
+        n = f.name.lower()
+        if f.is_dir():
+            if n in ("include", "cmake", "pkgconfig", "lib") or n.startswith("matlab"):
+                shutil.rmtree(f, ignore_errors=True)
+            continue
+        if n.endswith(".a") or n.endswith(".lib"):
+            f.unlink()
+            continue
+        # Core, small plugins (interpolants, linear solvers, integrators) and
+        # runtimes stay; optimisation solvers and their plugins go.
+        if any(k in n for k in SOLVERS):
+            f.unlink()
+
+
 def build(target, out):
     t = TARGETS[target]
     name = f"RC-Flight-Simulator-{VERSION}-{target}"
@@ -127,7 +171,8 @@ def build(target, out):
          "--target", str(site), *[x for p in t["platform"] for x in ("--platform", p)],
          "--python-version", "3.12",
          "--implementation", "cp", "--only-binary=:all:",
-         "-r", str(ROOT / "requirements-runtime.txt")],
+         "-r", str(ROOT / "requirements-runtime.txt"),
+         "-r", str(ROOT / "requirements-builder.txt")],
         check=True,
     )
     # Trim the runtime: tests, docs and idle-only parts of the stdlib.
@@ -146,6 +191,7 @@ def build(target, out):
         for so in [*pydir.glob("lib/libpython*.so*"), pydir / "bin" / "python3.12"]:
             if so.is_file() and not so.is_symlink():
                 subprocess.run(["strip", "--strip-unneeded", str(so)], check=False)
+    prune_casadi(site / "casadi", target)
     for tests in site.rglob("tests"):
         if tests.is_dir():
             shutil.rmtree(tests, ignore_errors=True)

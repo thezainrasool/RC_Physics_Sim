@@ -22,9 +22,11 @@ from flight import Pilot
 if __package__:
     from .conditions import FIELD, settings, wind_at, drag_factor, impact
     from .stats import FlightStats
+    from .battery import Battery
 else:
     from conditions import FIELD, settings, wind_at, drag_factor, impact
     from stats import FlightStats
+    from battery import Battery
 
 MODELS = ROOT / "godot/jsbsim_root/aircraft"
 CASES = yaml.safe_load((ROOT / "planes/conditions.yaml").read_text(encoding="utf8"))
@@ -45,7 +47,7 @@ def available():
 
 
 class Simulation:
-    def __init__(self, name, case="manual", weather=None):
+    def __init__(self, name, case="manual", weather=None, endurance=0.0):
         self.weather = c = settings({} if weather is None else weather)
         self.collision = ""
         self.stats = FlightStats()
@@ -99,11 +101,20 @@ class Simulation:
         self.phase = 0.0
         self.stall = 14.0
         self.stall_mps = 0.0
+        perf = {}
         report = MODELS / name / "performance.json"
         if report.exists():
             perf = json.loads(report.read_text())
             self.stall = perf["alpha_peak_deg"]
             self.stall_mps = float(perf.get("stall_mps", 0.0))
+        motor = xml.find("propulsion/engine")
+        motor_w = 200.0
+        if motor is not None:
+            efile = MODELS / name / "Engines" / (motor.get("file", "") + ".xml")
+            if efile.exists():
+                watts = ET.parse(efile).findtext("power")
+                motor_w = float(watts) if watts else motor_w
+        self.battery = Battery(endurance, self.f["inertia/weight-lbs"] * 4.4482216, perf, motor_w)
 
     def position(self):
         f = self.f
@@ -126,6 +137,8 @@ class Simulation:
         self.controls = (
             self.pilot.sample(f, self.step / 120)[0] if self.pilot else commands
         )
+        if self.battery.empty:
+            self.controls = (*self.controls[:3], 0.0)
         for k, value in zip(CHANNELS, self.controls):
             f["fcs/" + k + "-cmd-norm"] = value
         sink_before = f["velocities/v-down-fps"] * FT
@@ -133,6 +146,7 @@ class Simulation:
         if not f.run():
             raise RuntimeError("JSBSim stopped")
         self.step += 1
+        self.battery.update(DT, f["propulsion/engine[0]/power-hp"] * 745.7)
         self.phase = (
             self.phase + f["propulsion/engine[0]/propeller-rpm"] * math.tau * DT / 60
         ) % math.tau
@@ -148,6 +162,14 @@ class Simulation:
         if self.collision: self.done = True
         if self.pilot and self.step >= round(120 * self.cfg["seconds"]):
             self.done = True
+
+    def aero(self, prop):
+        """Whole-aircraft coefficient from the model's force (lbf) / (qbar S)."""
+        try:
+            q = self.f["aero/qbar-psf"] * self.f["metrics/Sw-sqft"]
+            return self.f[prop] / q if q > 0.05 else 0.0
+        except Exception:  # reference models without the rc tables
+            return 0.0
 
     def state(self):
         f = self.f
@@ -190,6 +212,12 @@ class Simulation:
             "stall": self.stall,
             "stall_mps": self.stall_mps,
             "stats": self.stats.summary(),
+            "battery": self.battery.summary(),
+            "nz": f["accelerations/Nz"],
+            "vs": f["velocities/h-dot-fps"] * FT,
+            "power_w": self.battery.draw_w,
+            "cl": self.aero("aero/model/CL"),
+            "cd": self.aero("aero/model/CD"),
         }
         if not all(
             math.isfinite(x)
@@ -220,6 +248,7 @@ def parse(data):
         if not all(math.isfinite(x) for x in values):
             return None
         d["weather"] = settings(d.get("weather", {}))
+        d["endurance"] = min(10.0, max(0.0, float(d.get("endurance", 0.0))))
         d["axes"] = tuple(
             min(1.0, max(0.0 if i == 3 else -1.0, x)) for i, x in enumerate(values)
         )
@@ -265,9 +294,11 @@ def serve(name, port=5006, joysticks=None, lockstep=False):
                 continue
             if cmd["epoch"] != epoch:
                 if cmd.get("model", name) not in models:
+                    models = available()  # the in-app builder may have added one
+                if cmd.get("model", name) not in models:
                     continue
                 epoch = cmd["epoch"]
-                sim = Simulation(cmd.get("model", name), cmd["case"], cmd["weather"])
+                sim = Simulation(cmd.get("model", name), cmd["case"], cmd["weather"], cmd["endurance"])
                 error = ""
             elif sim.pilot and cmd["case"] == "manual" and not sim.done:
                 sim.pilot = None
@@ -305,9 +336,11 @@ def serve(name, port=5006, joysticks=None, lockstep=False):
                 if cmd["epoch"] != epoch:
                     model = cmd.get("model", name)
                     if model not in models:
+                        models = available()  # the in-app builder may have added one
+                    if model not in models:
                         continue
                     epoch = cmd["epoch"]
-                    sim = Simulation(model, cmd["case"],cmd["weather"])
+                    sim = Simulation(model, cmd["case"],cmd["weather"],cmd["endurance"])
                     error = ""
                 elif sim.pilot and cmd["case"] == "manual" and not sim.done:
                     sim.pilot = None
@@ -332,7 +365,7 @@ def serve(name, port=5006, joysticks=None, lockstep=False):
                     state = sim.state()
                 except RuntimeError as exc:
                     error = str(exc)
-                    sim = Simulation(sim.name, weather=sim.weather)
+                    sim = Simulation(sim.name, weather=sim.weather, endurance=sim.battery.endurance_h)
                     state = sim.state()
                 state.update(
                     devices=devices,

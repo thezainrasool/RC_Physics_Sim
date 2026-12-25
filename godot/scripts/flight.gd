@@ -43,8 +43,15 @@ var automated := false
 var explicit_preset := false
 var lockstep := false    # recording with --write-movie: host steps per command
 var effects := preload("res://scripts/effects.gd").new()
+var debrief := preload("res://scripts/debrief.gd").new()
+var designer := preload("res://scripts/designer.gd").new()
+var flight_log := preload("res://scripts/flight_log.gd").new()
+var debriefed := -1        # epoch whose report was already shown
+var ended_at := -1.0       # wall time the current flight ended
+var stopped_at := -1.0     # sim time the aircraft came to rest after landing
 
 func _ready():
+    preload("res://scripts/setup.gd").use_menu_font()
     var explicit_aircraft := false
     for arg in OS.get_cmdline_user_args():
         if arg.begins_with("--aircraft="):
@@ -95,6 +102,16 @@ func _ready():
     add_child(conditions)
     add_child(hangar)
     add_child(launcher)
+    add_child(debrief)
+    add_child(designer)
+    launcher.open_designer.connect(func(m): launcher.visible = false; designer.open_designer(m))
+    designer.closed.connect(func(): launcher.open_launcher(model_id,prefs.values,radio))
+    designer.fly_design.connect(fly_new_design)
+    designer.ui_click.connect(func(): audio.click())
+    debrief.fly_again.connect(func(): close_debrief(); reset(mode))
+    debrief.to_hangar.connect(func(): close_debrief(); open_hangar())
+    debrief.ui_click.connect(func(): audio.click())
+    hangar.show_report.connect(func(): hangar.visible = false; open_debrief())
     launcher.launch.connect(start_flight)
     launcher.open_controls.connect(show_panel)
     launcher.pick_device.connect(launcher_device)
@@ -124,12 +141,61 @@ func _ready():
 func launcher_device(id: String):
     switch_to(id)
     if launcher.visible and not setup.visible:
-        launcher.open_launcher(model_id,prefs.values,radio)
+        launcher.build_launcher()
 
 func launcher_preview(m: String):
     if m!=model_id:
         load_model(m,"manual")
     pause_input()
+
+func fly_new_design(name: String):
+    designer.visible = false
+    launcher.open_launcher(model_id,prefs.values,radio)
+    launcher.choice.model = name
+    launcher.go()
+
+func open_debrief():
+    if flight_log.rows.is_empty(): return
+    pause_input()
+    hud.visible = false
+    var perf := {}
+    var file := "res://jsbsim_root/aircraft/%s/performance.json"%model_id
+    if FileAccess.file_exists(file):
+        var parsed = JSON.parse_string(FileAccess.get_file_as_string(file))
+        if parsed is Dictionary: perf = parsed
+    var st: Dictionary = flight_log.summary()
+    var ended: String = {"":"in flight","hard_landing":"hard landing","left_field":"left the field","ground_impact":"ground impact","obstacle":"hit an obstacle"}.get(st.event,"")
+    if st.event=="" and flight_log.final.get("done",false): ended = "demo complete"
+    elif st.event=="" and st.touchdown is Dictionary and flight_log.final.get("wow",false): ended = "landed"
+    var line := "%s,  %s,  %s,  ended: %s" % [hangar.pretty(model_id), hangar.CASE_NAMES[hangar.CASES.find(mode)] if mode in hangar.CASES else mode, conditions.presets[preset].name, ended]
+    debriefed = latest.get("epoch",-1)
+    debrief.open_debrief(flight_log, perf, line)
+
+func close_debrief():
+    debrief.visible = false
+    hud.visible = true
+    held.clear()
+    radio.clear()
+
+# A flight ends on a crash, at the end of a demo, or when a manual flight has
+# landed and stopped. The report then opens by itself (not in automated runs).
+func watch_for_end():
+    if automated or latest.is_empty() or launcher.visible or hangar.visible or setup.visible or conditions.visible or debrief.visible: return
+    if latest.get("epoch",-1)==debriefed: return
+    var stats: Dictionary = latest.get("stats",{})
+    var now := Time.get_ticks_msec()/1000.0
+    var ended: bool = latest.get("done",false)
+    if not ended and mode=="manual" and latest.get("wow",false) and stats.get("airborne",0.0)>3.0 and stats.get("touchdown") is Dictionary:
+        if latest.get("ground_speed",9.0)<0.3:
+            if stopped_at<0: stopped_at = latest.t
+            ended = latest.t-stopped_at>1.5
+        else:
+            stopped_at = -1.0
+    if not ended:
+        ended_at = -1.0
+        return
+    if ended_at<0: ended_at = now
+    if now-ended_at>1.2: open_debrief()
 
 func open_launcher():
     hangar.visible = false
@@ -201,12 +267,14 @@ func load_model(next: String, new_mode: String) -> bool:
 
 func apply_settings(values: Dictionary, persist:=true):
     prefs.values = values.duplicate()
+    preload("res://scripts/setup.gd").reduce_motion = prefs.values.get("reduce_motion",false)
     audio.configure(prefs.values)
     prefs.apply_quality(get_viewport(),prefs.values.quality)
     if persist: prefs.save_settings()
 
 func open_hangar():
     pause_input()
+    hud.visible = true
     hangar.open_hangar(model_id,mode,preset,prefs.values,latest.get("stats",{}))
 
 func close_hangar():
@@ -282,7 +350,7 @@ func _input(event):
         prefs.values.fullscreen = DisplayServer.window_get_mode()!=DisplayServer.WINDOW_MODE_FULLSCREEN
         prefs.apply_window(prefs.values.fullscreen)
         prefs.save_settings()
-        if launcher.visible: launcher.open_launcher(model_id,prefs.values,radio)
+        if launcher.visible: launcher.build_launcher()
         get_viewport().set_input_as_handled()
         return
     if launcher.visible:
@@ -304,6 +372,12 @@ func _input(event):
     if special=="orbit" and radio.active!="mouse" and event is InputEventMouseButton and event.pressed:
         if event.button_index==MOUSE_BUTTON_WHEEL_UP: orbit_distance=maxf(0.35,orbit_distance*0.9)
         if event.button_index==MOUSE_BUTTON_WHEEL_DOWN: orbit_distance=minf(6.0,orbit_distance*1.1)
+    if debrief.visible:
+        if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
+            close_debrief()
+            open_hangar()
+            get_viewport().set_input_as_handled()
+        return
     if hangar.visible:
         if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
             close_hangar()
@@ -321,11 +395,10 @@ func _input(event):
         else:
             setup.preview_input(event)
         return
-    if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Rect2(448,55,384,32).has_point(event.position):
-        edit_conditions()
-        return
-    if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT and Rect2(448,22,384,33).has_point(event.position):
-        show_panel()
+    var tool_key := hud.toolbar_key(event)
+    if tool_key != -1:
+        command(tool_key)
+        get_viewport().set_input_as_handled()
         return
     if radio.active=="mouse" and not paused and mode=="manual" and event is InputEventMouse:
         axes.w=radio.mouse(event,axes.w)
@@ -385,7 +458,7 @@ func _physics_process(dt):
         axes = radio.fly(axes,held,dt)
     seq += 1
     var cmd = {"model":model_id,"seq":seq,"epoch":epoch,"case":mode,"paused":paused,
-        "weather":weather,"receiver":radio.active,"ail":axes.x,"ele":axes.y,"rud":axes.z,"thr":axes.w}
+        "weather":weather,"endurance":prefs.values.get("endurance",0.25),"receiver":radio.active,"ail":axes.x,"ele":axes.y,"rud":axes.z,"thr":axes.w}
     peer.put_packet(JSON.stringify(cmd).to_utf8_buffer())
 
 func _process(dt):
@@ -410,7 +483,7 @@ func _process(dt):
         pause_input()
         axes = Vector4.ZERO
         notice = "Controller lost   /   K  Keyboard      F1  Select device"
-    elif not setup.visible and not conditions.visible and not hangar.visible:
+    elif not setup.visible and not conditions.visible and not hangar.visible and not debrief.visible:
         for action in radio.edges(): command(action)
     setup.update_view()
     if not latest.is_empty():
@@ -418,6 +491,8 @@ func _process(dt):
         field.update_wind(latest.wind,latest.t)
         aircraft.visible = true
         aim(dt)
+    flight_log.record(latest)
+    watch_for_end()
     var listener := camera.global_position.distance_to(aircraft.global_position) if not latest.is_empty() else 0.0
     audio.follow(latest, not lost and not paused and not launcher.visible and not latest.get("paused",true) and not latest.get("done",false), dt, listener, chase or special=="onboard")
     hud.refresh(latest,chase,lost)

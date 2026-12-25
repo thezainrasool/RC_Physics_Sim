@@ -36,7 +36,7 @@ func test():
     check(app.hud.alert.text=="","false angle alert at idle")
     idle.speed=10
     app.hud.refresh(idle,false,false)
-    check(app.hud.alert.text=="HIGH ANGLE OF ATTACK","airborne angle alert")
+    check(app.hud.alert.text=="STALL","airborne angle alert")
     app.command(KEY_F1)
     check(app.paused and ui.visible, "panel pauses physics")
     ui.choose("mouse")

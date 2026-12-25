@@ -7,6 +7,7 @@ signal settings_changed(values: Dictionary)
 signal quit_app
 signal to_launcher
 signal ui_click
+signal show_report
 
 const CASES = ["manual","takeoff","cruise","landing","loop","barrel_roll"]
 const CASE_NAMES = ["Manual on runway","Takeoff demo","Cruise demo","Landing demo","Loop demo","Barrel roll demo"]
@@ -31,7 +32,9 @@ static func installed() -> Array:
     return out
 
 static func pretty(model: String) -> String:
-    return {"aeroscout_s2":"AeroScout S 2","rascal":"Rascal 110"}.get(model, model.replace("studio_","").replace("_"," "))
+    if model in ["aeroscout_s2","rascal"]: return {"aeroscout_s2":"AeroScout S 2","rascal":"Rascal 110"}[model]
+    var s := model.trim_prefix("studio_").replace("_"," ")
+    return s.substr(0,1).to_upper()+s.substr(1)
 
 func open_hangar(model: String, case_name: String, preset: int, values: Dictionary, stats: Dictionary):
     models = installed()
@@ -41,6 +44,8 @@ func open_hangar(model: String, case_name: String, preset: int, values: Dictiona
     visible = true
     build_hangar(stats)
 
+# Opened from the keyboard (Esc/H) many times a session, so it appears
+# instantly: no entrance animation (v1.2 motion rules).
 func build_hangar(stats: Dictionary):
     if body:
         body.hide()
@@ -48,50 +53,65 @@ func build_hangar(stats: Dictionary):
     body = Control.new()
     body.size = Vector2(1280,720)
     add_child(body)
-    block(0,0,1280,720,"0b1826f2")
-    block(46,30,4,58,"57e4ca")
-    label_at(66,25,800,"Hangar",31)
-    label_at(67,65,1050,"SIMULATION PAUSED     •     ESC  RESUME",13,TEAL)
-    button(1070,36,158,"Resume    Esc",func(): resume_flight.emit(),true)
-    block(46,112,620,470,"112639")
-    label_at(68,128,560,"NEXT FLIGHT",14,TEAL)
-    label_at(68,168,180,"Aircraft",16)
-    pick(250,160,390,models.map(pretty),models.find(choice.model),func(i): choice.model=models[i]; refresh_preview())
-    label_at(68,224,180,"Start",16)
-    pick(250,216,390,CASE_NAMES,CASES.find(choice.case),func(i): choice.case=CASES[i]; refresh_preview())
-    label_at(68,280,180,"Weather",16)
-    pick(250,272,390,presets.map(func(p): return p.name),choice.preset,func(i): choice.preset=i; refresh_preview())
-    preview = label_at(68,336,570,"",15,SOFT)
+    block(0,0,1280,720,"0a1622f2")
+    label_at(66,24,800,"Hangar",32)
+    label_at(67,68,1050,"Paused. Esc to resume.",14,SOFT)
+    button(1074,36,158,"Resume",func(): resume_flight.emit(),true)
+    # Next flight.
+    card(46,112,620,470,"112639")
+    label_at(70,130,560,"Next flight",17,FG)
+    label_at(70,170,170,"Aircraft",16,SOFT)
+    pick(240,162,402,models.map(pretty),models.find(choice.model),func(i): choice.model=models[i]; refresh_preview())
+    label_at(70,226,170,"Start",16,SOFT)
+    pick(240,218,402,CASE_NAMES,CASES.find(choice.case),func(i): choice.case=CASES[i]; refresh_preview())
+    label_at(70,282,170,"Weather",16,SOFT)
+    pick(240,274,402,presets.map(func(p): return p.name),choice.preset,func(i): choice.preset=i; refresh_preview())
+    block(70,330,572,1,"ffffff14")
+    preview = label_at(70,346,572,"",15,SOFT)
     preview.size.y = 120
-    button(68,520,276,"Restart current",func(): fly.emit("", "", -1))
-    button(364,520,276,"Fly selection",func(): fly.emit(choice.model,choice.case,choice.preset),true)
-    block(686,112,544,250,"112639")
-    label_at(708,128,500,"SOUND AND GRAPHICS",14,TEAL)
-    setting_slider(708,158,"Master volume","master")
-    setting_slider(708,194,"Motor","motor")
-    setting_slider(708,230,"Wind","wind")
-    setting_slider(708,266,"Effects","effects")
-    button(708,310,160,"Sound  "+("OFF" if prefs.mute else "ON"),func(): prefs.mute=not prefs.mute; changed(); build_hangar(stats))
-    button(878,310,160,"Stall horn  "+("ON" if prefs.stall_horn else "OFF"),func(): prefs.stall_horn=not prefs.stall_horn; changed(); build_hangar(stats))
-    button(1048,310,160,"Graphics  "+prefs.quality.to_upper(),func(): prefs.quality="low" if prefs.quality=="high" else "high"; changed(); build_hangar(stats))
-    block(686,380,544,202,"112639")
-    label_at(708,396,500,"THIS FLIGHT",14,TEAL)
-    summary = label_at(708,426,500,describe(stats),15,FG)
-    summary.size.y = 150
-    label_at(46,609,840,"Sound and graphics are saved immediately. Flight choices apply when you fly.",15,SOFT)
-    button(900,620,158,"Launcher",func(): to_launcher.emit())
-    button(1070,620,158,"Quit",func(): quit_app.emit())
+    button(70,520,276,"Restart current",func(): fly.emit("", "", -1))
+    button(366,520,276,"Fly selection",func(): fly.emit(choice.model,choice.case,choice.preset),true)
+    # Sound and graphics.
+    card(686,112,546,256,"112639")
+    label_at(710,130,500,"Sound and graphics",17,FG)
+    setting_slider(710,160,"Master volume","master")
+    setting_slider(710,194,"Motor","motor")
+    setting_slider(710,228,"Wind","wind")
+    setting_slider(710,262,"Effects","effects")
+    button(710,308,120,"Sound  "+("off" if prefs.mute else "on"),func(): prefs.mute=not prefs.mute; changed(); build_hangar(stats))
+    button(836,308,126,"Stall horn  "+("on" if prefs.stall_horn else "off"),func(): prefs.stall_horn=not prefs.stall_horn; changed(); build_hangar(stats))
+    button(968,308,116,"Graphics  "+prefs.quality,func(): prefs.quality="low" if prefs.quality=="high" else "high"; changed(); build_hangar(stats))
+    button(1090,308,118,"Motion  "+("reduced" if prefs.get("reduce_motion",false) else "full"),func(): prefs.reduce_motion=not prefs.get("reduce_motion",false); changed(); build_hangar(stats))
+    # This flight.
+    card(686,384,546,198,"112639")
+    label_at(710,400,300,"This flight",17,FG)
+    summary = label_at(710,428,500,describe(stats),15,FG)
+    summary.size.y = 104
+    var report_button = button(1052,394,156,"Flight report",func(): show_report.emit())
+    report_button.disabled = stats.is_empty() or stats.get("time",0.0) <= 0.0
+    label_at(46,612,820,"Sound and graphics are saved immediately. Flight choices apply when you fly.",14,SOFT)
+    button(904,604,158,"Launcher",func(): to_launcher.emit())
+    button(1074,604,158,"Quit",func(): quit_app.emit())
     refresh_preview()
 
 func setting_slider(x,y,title,key):
-    label_at(x,y,170,title,16)
+    label_at(x,y,170,title,15,SOFT)
     var bar := HSlider.new()
     bar.min_value = 0.0
     bar.max_value = 1.0
     bar.step = 0.05
     bar.value = prefs[key]
     bar.focus_mode = Control.FOCUS_NONE
-    var readout: Label = label_at(x+430,y,70,"%d%%"%roundi(prefs[key]*100),16,TEAL)
+    for part in ["slider","grabber_area","grabber_area_highlight"]:
+        var track: StyleBoxFlat = style({"slider":"3a3f47","grabber_area":"2f6db5","grabber_area_highlight":"4a8ad6"}[part])
+        track.set_corner_radius_all(3)
+        track.content_margin_top = 3
+        track.content_margin_bottom = 3
+        track.content_margin_left = 0
+        track.content_margin_right = 0
+        bar.add_theme_stylebox_override(part, track)
+    var readout: Label = label_at(x+430,y,70,"%d%%"%roundi(prefs[key]*100),15,TEAL)
+    readout.add_theme_font_override("font",font("number"))
     bar.value_changed.connect(func(v): prefs[key]=v; readout.text="%d%%"%roundi(v*100); changed())
     put(bar,x+170,y+4,250,24)
 
@@ -110,7 +130,7 @@ func refresh_preview():
     if FileAccess.file_exists(file):
         var parsed = JSON.parse_string(FileAccess.get_file_as_string(file))
         if parsed is Dictionary: perf = parsed
-    var lines := [pretty(choice.model)+"   •   "+CASE_NAMES[CASES.find(choice.case)]+"   •   "+presets[choice.preset].name]
+    var lines := [pretty(choice.model)+",  "+CASE_NAMES[CASES.find(choice.case)]+",  "+presets[choice.preset].name]
     if perf.has("stall_mps"):
         lines.append("Estimated stall  %.1f m/s     Cruise  %.1f m/s"%[perf.stall_mps,perf.get("cruise_mps",0.0)])
         lines.append("Static margin  %.1f%% MAC     Best L/D  %.1f"%[perf.get("static_margin_pct",0.0),perf.get("best_ld",0.0)])

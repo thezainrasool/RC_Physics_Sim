@@ -7,6 +7,7 @@ const DEFAULTS = {
     "master": 0.8, "motor": 0.8, "wind": 0.6, "effects": 0.8, "mute": false,
     "stall_horn": true, "quality": "high", "fullscreen": true,
     "aircraft": "", "case": "manual", "preset": 0, "view": "pilot", "station": 0,
+    "endurance": 0.25, "reduce_motion": false,
 }
 var path := "user://settings.cfg"
 var values := DEFAULTS.duplicate()
@@ -25,6 +26,7 @@ func load_settings() -> Dictionary:
     if values.case not in CASES: values.case="manual"
     values.preset=clampi(int(values.preset),0,4)
     values.station=clampi(int(values.station),0,3)
+    values.endurance=clampf(float(values.endurance),0.0,10.0)
     if not str(values.aircraft).is_valid_filename(): values.aircraft=""
     return values
 

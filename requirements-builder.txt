@@ -1,0 +1,7 @@
+# Aircraft builder (in-app Design screen). Bundled with the game.
+aerosandbox==4.2.10
+neuralfoil==0.3.3
+scipy>=1.15
+matplotlib>=3.10
+trimesh>=4.6,<6
+mapbox-earcut>=2.0

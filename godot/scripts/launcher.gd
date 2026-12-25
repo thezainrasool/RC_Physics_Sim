@@ -6,10 +6,11 @@ signal launch(choice: Dictionary)
 signal open_controls
 signal pick_device(id: String)
 signal preview_model(model: String)
+signal open_designer(model: String)
 
 const VIEW_NAMES = ["Pilot on the ground","Chase","Onboard (FPV)","Free orbit"]
 const STATIONS = ["Runway threshold","Midfield","Far end","Close inspection"]
-var card: Label
+var card_text: Label
 var card_title: Label
 
 static func logo() -> Texture2D:
@@ -28,83 +29,111 @@ func open_launcher(model: String, values: Dictionary, controller):
         "case": prefs.case, "preset": prefs.preset, "view": prefs.view, "station": prefs.station}
     visible = true
     layer = 9   # the controls panel (layer 10) opens on top
-    build_launcher()
+    build_launcher(true)
 
-func build_launcher():
+const ENDURANCE = [0.0, 0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0]
+
+static func endurance_name(h: float) -> String:
+    if h <= 0.0: return "Unlimited"
+    return "%.2f h    %d min" % [h, roundi(h*60.0)]
+
+# Left column: everything you set up. Right: a card for the chosen aircraft
+# over the live 3D view. animate=true only when the launcher first opens
+# (rare, so it may move); toggles rebuild it instantly.
+func build_launcher(animate := false):
     if body:
         body.hide()
         body.queue_free()
     body = Control.new()
     body.size = Vector2(1280,720)
     add_child(body)
-    # Left panel over the live 3D view.
-    block(0,0,640,720,"0b1826ee")
-    block(640,0,2,720,"57e4ca55")
+    var root := body
+    # Aircraft card (support): built first so the panel draws over the scene.
+    var right := Control.new()
+    right.size = Vector2(1280,720)
+    right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(right)
+    body = right
+    card(848,486,408,210,"0b1826e6")
+    card_title = label_at(870,500,370,"",24)
+    card_text = label_at(870,540,370,"",14,FG)
+    card_text.size.y = 150
+    # Setup panel (lead).
+    var left := Control.new()
+    left.size = Vector2(1280,720)
+    left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root.add_child(left)
+    body = left
+    card(24,24,592,672,"0b1826f2")
     var icon := TextureRect.new()
     icon.texture = logo()
     icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    put(icon,40,30,84,84)
-    label_at(142,34,480,"RC Flight Simulator",34)
-    label_at(144,82,480,"DESIGN IT  •  BUILD IT  •  LEARN TO FLY IT     v"+str(ProjectSettings.get_setting("application/config/version","1.1")),13,TEAL)
-    label_at(40,136,560,"AIRCRAFT",13,TEAL)
-    pick(40,158,560,models.map(pretty),models.find(choice.model),func(i): choice.model=models[i]; refresh_card())
-    label_at(40,212,270,"START",13,TEAL)
-    pick(40,234,270,CASE_NAMES,CASES.find(choice.case),func(i): choice.case=CASES[i]; refresh_card())
-    label_at(330,212,270,"WEATHER",13,TEAL)
-    pick(330,234,270,presets.map(func(p): return p.name),choice.preset,func(i): choice.preset=i; refresh_card())
-    label_at(40,288,270,"CAMERA",13,TEAL)
-    pick(40,310,270,VIEW_NAMES,["pilot","chase","onboard","orbit"].find(choice.view),func(i): choice.view=["pilot","chase","onboard","orbit"][i])
-    label_at(330,288,270,"PILOT STATION",13,TEAL)
-    pick(330,310,270,STATIONS,choice.station,func(i): choice.station=i)
-    label_at(40,364,560,"CONTROLS",13,TEAL)
+    put(icon,48,46,72,72)
+    label_at(136,48,460,"RC Flight Simulator",32)
+    label_at(138,92,460,"Version "+str(ProjectSettings.get_setting("application/config/version","1.2")),12,TEAL)
+    label_at(48,140,544,"Aircraft",14,SOFT)
+    button(456,162,136,"Design new",func(): open_designer.emit(choice.model))
+    pick(48,162,400,models.map(pretty),models.find(choice.model),func(i): choice.model=models[i]; refresh_card())
+    label_at(48,214,266,"Start",14,SOFT)
+    pick(48,236,266,CASE_NAMES,CASES.find(choice.case),func(i): choice.case=CASES[i]; refresh_card())
+    label_at(326,214,266,"Weather",14,SOFT)
+    pick(326,236,266,presets.map(func(p): return p.name),choice.preset,func(i): choice.preset=i; refresh_card())
+    label_at(48,288,266,"Camera",14,SOFT)
+    pick(48,310,266,VIEW_NAMES,["pilot","chase","onboard","orbit"].find(choice.view),func(i): choice.view=["pilot","chase","onboard","orbit"][i])
+    label_at(326,288,266,"Pilot station",14,SOFT)
+    pick(326,310,266,STATIONS,choice.station,func(i): choice.station=i)
+    label_at(48,362,266,"Battery endurance",14,SOFT)
+    var e_index := ENDURANCE.find(prefs.get("endurance",0.25))
+    if e_index < 0: e_index = 2
+    pick(48,384,266,ENDURANCE.map(func(h): return endurance_name(h)),e_index,func(i): prefs.endurance=ENDURANCE[i]; changed(); refresh_card())
+    label_at(326,362,266,"Controls",14,SOFT)
     var ids := ["keys","mouse"]
     var names := ["Keyboard","Mouse stick"]
     for id in radio.devices:
         if id in ids: continue
         ids.append(id)
-        names.append(str(radio.devices[id].get("name",id)).left(34))
+        names.append(str(radio.devices[id].get("name",id)).left(26))
     if not radio.devices.keys().any(func(d): return str(d).begins_with("pad")):
         ids.append("pad")
-        names.append("Gamepad (plug in first)")
+        names.append("Gamepad (plug in)")
     var current: int = maxi(0, ids.find(radio.active))
-    pick(40,386,370,names,current,func(i): pick_device.emit(ids[i]))
-    button(420,386,180,"Set up   F1",func(): open_controls.emit())
-    label_at(40,440,560,"DISPLAY AND SOUND",13,TEAL)
-    button(40,462,180,"Fullscreen  "+("ON" if prefs.fullscreen else "OFF"),func(): prefs.fullscreen=not prefs.fullscreen; changed(); build_launcher())
-    button(230,462,180,"Graphics  "+prefs.quality.to_upper(),func(): prefs.quality="low" if prefs.quality=="high" else "high"; changed(); build_launcher())
-    button(420,462,180,"Stall horn  "+("ON" if prefs.stall_horn else "OFF"),func(): prefs.stall_horn=not prefs.stall_horn; changed(); build_launcher())
-    setting_slider(40,514,"Volume","master")
-    setting_slider(40,550,"Effects","effects")
-    var fly_button = button(40,612,370,"FLY",func(): go(),true)
+    pick(326,384,186,names,current,func(i): pick_device.emit(ids[i]))
+    button(520,384,72,"F1",func(): open_controls.emit())
+    label_at(48,436,544,"Display and sound",14,SOFT)
+    button(48,458,176,"Fullscreen  "+("on" if prefs.fullscreen else "off"),func(): prefs.fullscreen=not prefs.fullscreen; changed(); build_launcher())
+    button(232,458,176,"Graphics  "+prefs.quality,func(): prefs.quality="low" if prefs.quality=="high" else "high"; changed(); build_launcher())
+    button(416,458,176,"Stall horn  "+("on" if prefs.stall_horn else "off"),func(): prefs.stall_horn=not prefs.stall_horn; changed(); build_launcher())
+    setting_slider(48,512,"Volume","master")
+    setting_slider(48,546,"Effects","effects")
+    var fly_button = button(48,598,360,"Fly",func(): go(),true)
     fly_button.add_theme_font_size_override("font_size",22)
     fly_button.size.y = 56
-    button(420,612,180,"Quit",func(): quit_app.emit())
-    fly_button.size.y = 56
-    label_at(40,680,600,"Enter  Fly      F11  Fullscreen      In flight:  Esc  Hangar     C B O V  Cameras",13,SOFT)
-    # Aircraft card on the right.
-    block(860,500,380,190,"0b1826dd")
-    block(860,500,4,190,"57e4ca")
-    card_title = label_at(880,512,350,"",22)
-    card = label_at(880,550,350,"",14,FG)
-    card.size.y = 130
+    var quit_button = button(420,598,172,"Quit",func(): quit_app.emit())
+    quit_button.size.y = 56
+    label_at(48,664,560,"Enter to fly.  F11 for full screen.  In flight, Esc opens the hangar.",13,Color("80868f"))
+    body = root
     refresh_card()
+    if animate:
+        enter(left, 12.0, 0.0, 0.26)
+        enter(right, 8.0, 0.08, 0.22)
 
 func refresh_card():
-    if card == null: return
+    if card_text == null: return
     var perf := {}
     var file := "res://jsbsim_root/aircraft/%s/performance.json"%choice.model
     if FileAccess.file_exists(file):
         var parsed = JSON.parse_string(FileAccess.get_file_as_string(file))
         if parsed is Dictionary: perf = parsed
     card_title.text = pretty(choice.model)
-    var lines := [CASE_NAMES[CASES.find(choice.case)]+"   •   "+presets[choice.preset].name]
+    var lines := [CASE_NAMES[CASES.find(choice.case)]+",  "+presets[choice.preset].name]
     if perf.has("stall_mps"):
         lines.append("Stall  %.1f m/s      Cruise  %.1f m/s"%[perf.stall_mps,perf.get("cruise_mps",0.0)])
         lines.append("Static margin  %.1f%% MAC"%perf.get("static_margin_pct",0.0))
         lines.append("Best L/D  %.1f  at  %.1f m/s"%[perf.get("best_ld",0.0),perf.get("glide_mps",0.0)])
+    lines.append("Battery  "+endurance_name(prefs.get("endurance",0.25)).replace("    ",", ")+(" at cruise" if prefs.get("endurance",0.25) > 0 else ""))
     lines.append("Builder estimates, not measurements.")
-    card.text = "\n".join(lines)
+    card_text.text = "\n".join(lines)
     preview_model.emit(choice.model)
 
 func go():

@@ -18,3 +18,15 @@ pygame-ce ............... LGPL-2.1, bundles SDL2 (zlib licence). Dynamically
 Licence texts for the Python packages are in their *.dist-info folders under
 runtime/python. The project itself has no licence file yet; the owner must
 choose one before public distribution.
+
+TeX Gyre Heros (menu font, godot/fonts)
+  (c) 2007-2009 B. Jackowski and J. M. Nowacki (GUST e-foundry).
+  GUST Font License (an instance of the LaTeX Project Public License).
+  https://www.gust.org.pl/projects/e-foundry/tex-gyre
+
+Aircraft builder libraries (bundled Python packages)
+  AeroSandbox (MIT), NeuralFoil (MIT), CasADi (LGPL-3.0), SciPy (BSD-3-Clause),
+  Matplotlib (PSF-based), pandas (BSD-3-Clause), seaborn (BSD-3-Clause),
+  trimesh (MIT), mapbox_earcut (ISC), dill (BSD-3-Clause), tqdm (MIT/MPL-2.0),
+  sortedcontainers (Apache-2.0). Licence files are inside each package's
+  .dist-info folder under runtime/python.

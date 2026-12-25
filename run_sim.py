@@ -132,7 +132,7 @@ def main():
                     "--resolution", "1280x720", "--script", "res://showcase.gd"]
         if testing:
             cmd += ["--audio-driver", "Dummy"]
-        cmd += ["--", "--case=" + args.case]
+        cmd += ["--", "--case=" + args.case, "--python=" + sys.executable]
         if args.aircraft:
             cmd.append("--aircraft=" + args.aircraft)
         if args.weather:

@@ -29,7 +29,7 @@ func start():
     l.choice.model = "rascal"
     l.refresh_card()
     check(app.model_id=="rascal" and app.paused, "preview loads aircraft and stays paused")
-    check(l.card_title.text=="Rascal 110" and "Stall" in l.card.text, "aircraft card")
+    check(l.card_title.text=="Rascal 110" and "Stall" in l.card_text.text, "aircraft card")
     # Fly with onboard view, cruise, light headwind.
     l.choice.case = "cruise"
     l.choice.preset = 1

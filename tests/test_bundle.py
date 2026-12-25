@@ -1,5 +1,6 @@
-"""v1.0 packaging manifest: every runtime file the bundle copies must exist,
-and the bundled host must not import the scientific builder."""
+"""Packaging manifest: every file the bundle copies must exist. The flight
+host and launcher must not import the scientific builder; since v1.3 the
+builder itself ships for the in-app Design screen and runs as its own process."""
 
 import ast
 import sys
@@ -17,8 +18,12 @@ def test_manifest_paths_exist():
     assert not missing
 
 
+BUILDER = {"design_cli.py", "designer.py"}
+
+
 def test_runtime_imports_stay_light():
-    files = [ROOT / p for p in build_bundle.PROJECT if p.endswith(".py")]
+    files = [ROOT / p for p in build_bundle.PROJECT
+             if p.endswith(".py") and not p.startswith("builder/") and p not in BUILDER]
     for f in files:
         tree = ast.parse(f.read_text(encoding="utf8"))
         names = set()
@@ -35,3 +40,11 @@ def test_reference_aircraft_are_complete():
         d = ROOT / "godot/jsbsim_root/aircraft" / name
         for part in (name + ".xml", name + ".glb", "hinges.json", "performance.json"):
             assert (d / part).is_file()
+
+
+def test_builder_requirements_are_bundled():
+    text = (ROOT / "requirements-builder.txt").read_text(encoding="utf8")
+    for pkg in ("aerosandbox==4.2.10", "neuralfoil==0.3.3", "trimesh", "mapbox-earcut"):
+        assert pkg in text
+    for mod in ("build_aircraft", "aero", "vlm", "mesh_builder", "jsbsim_writer", "schema"):
+        assert "builder/%s.py" % mod in build_bundle.PROJECT

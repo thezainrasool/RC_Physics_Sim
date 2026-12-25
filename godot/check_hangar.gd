@@ -77,7 +77,7 @@ func start():
     app.hud.refresh(s,false,false)
     check(app.hud.alert.text=="", "no cue at normal speed")
     app.hud.refresh(s,false,true)
-    check(app.hud.alert.text.begins_with("Flight link lost"), "link loss indicator")
+    check(app.hud.alert.text.begins_with("FLIGHT LINK LOST"), "link loss indicator")
     var text = h.describe({"time":30.0,"airborne":20.0,"distance":410.0,"peak_speed":18.0,"peak_height":40.0,"landings":1,"runway_landings":1,"touchdown":{"sink":0.4,"runway":true},"event":""})
     check("runway 1" in text and "0.40 m/s sink" in text, "flight summary text")
     print("PASS / hangar" if errors==0 else "FAIL / hangar")

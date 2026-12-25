@@ -1,10 +1,19 @@
 extends CanvasLayer
 # All edits stay in a draft until the user chooses Save & use.
 signal close_setup(applied: bool)
-const FG = Color("eef5ff")
-const SOFT = Color("9fb7ca")
-const TEAL = Color("57e4ca")
+const FG = Color("eceef1")
+const SOFT = Color("9aa0a8")
+const TEAL = Color("c9ced6")
+const ACCENT = Color("2f6db5")
 const AMBER = Color("ffd08b")
+const RED = Color("ff7a7a")
+const GREEN = Color("7be08f")
+# v1.2 design system: one strong ease-out for everything that enters, short
+# durations, motion only on rare or occasional surfaces (never on keyboard-
+# opened panels), and a reduced-motion switch that keeps fades only.
+static var reduce_motion := false
+static var _fonts := {}
+static var _system: Font = null
 var radio
 var body: Control
 var selected := ""
@@ -45,13 +54,91 @@ func choose(id: String):
 func style(color: String, border: String=""):
     var s := StyleBoxFlat.new()
     s.bg_color = Color(color)
-    s.set_corner_radius_all(6)
+    s.set_corner_radius_all(2)
     if border!="":
         s.set_border_width_all(1)
         s.border_color = Color(border)
-    s.content_margin_left = 9
-    s.content_margin_right = 9
+    s.content_margin_left = 12
+    s.content_margin_right = 12
+    s.anti_aliasing_size = 0.8
     return s
+
+# Type: TeX Gyre Heros (a free Helvetica) for menus, regular and bold, no
+# tracking games. The flight HUD keeps the engine font ("hud_*" kinds).
+static func font(kind: String) -> Font:
+    if _fonts.has(kind): return _fonts[kind]
+    if _system == null: _system = ThemeDB.fallback_font
+    var v := FontVariation.new()
+    if kind.begins_with("hud_"):
+        v.base_font = _system
+        match kind:
+            "hud_heading": v.variation_embolden = 0.45
+            "hud_caps":
+                v.variation_embolden = 0.35
+                v.spacing_glyph = 1
+            "hud_number":
+                v.variation_embolden = 0.5
+                v.opentype_features = {"tnum": 1}
+    else:
+        var bold := kind in ["display", "heading", "caps", "number"]
+        v.base_font = face("bold" if bold else "regular")
+        if kind == "number": v.opentype_features = {"tnum": 1}
+        if kind == "display": v.spacing_glyph = -1
+    _fonts[kind] = v
+    return v
+
+static func face(weight: String) -> Font:
+    var key := "face_" + weight
+    if _fonts.has(key): return _fonts[key]
+    var f := FontFile.new()
+    var path := ProjectSettings.globalize_path("res://fonts/texgyreheros-%s.otf" % weight)
+    if f.load_dynamic_font(path) != OK:
+        if _system == null: _system = ThemeDB.fallback_font
+        return _system
+    f.hinting = TextServer.HINTING_LIGHT
+    f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
+    _fonts[key] = f
+    return f
+
+# Menus use Heros wherever a control has no font of its own.
+static func use_menu_font():
+    if _system == null: _system = ThemeDB.fallback_font
+    ThemeDB.fallback_font = font("body")
+
+# Desaturate a tint: menus are neutral grey, blue only marks actions.
+static func neutral(tint) -> Color:
+    var c := Color(tint)
+    return Color.from_hsv(0.6, 0.12, minf(1.0, c.v * 1.05), c.a)
+
+# Entrance for occasional surfaces: fade + small rise, strong ease-out,
+# interruptible (kills the running tween and starts from the current value).
+func enter(node: CanvasItem, rise:=12.0, delay:=0.0, duration:=0.24):
+    if node.has_meta("enter_tween"):
+        var old: Tween = node.get_meta("enter_tween")
+        if old and old.is_valid(): old.kill()
+    var home: Vector2 = node.get_meta("home", node.position)
+    node.set_meta("home", home)
+    if reduce_motion: rise = 0.0
+    node.modulate.a = 0.0
+    node.position = home + Vector2(0, rise)
+    var t := node.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+    t.tween_property(node, "modulate:a", 1.0, duration*0.8).set_delay(delay)
+    if rise != 0.0: t.tween_property(node, "position", home, duration).set_delay(delay)
+    node.set_meta("enter_tween", t)
+    return t
+
+# A rounded surface. Large boxes become cards; thin strips stay flat rules.
+func card(x,y,w,h,tint:="112639",border:="ffffff14",radius:=2):
+    var p := Panel.new()
+    var sb := StyleBoxFlat.new()
+    sb.bg_color = neutral(tint)
+    sb.set_corner_radius_all(radius)
+    sb.set_border_width_all(1)
+    sb.border_color = Color(border)
+    sb.anti_aliasing_size = 0.8
+    p.add_theme_stylebox_override("panel", sb)
+    p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    return put(p,x,y,w,h)
 
 func put(node: Control,x,y,w,h):
     node.position = Vector2(x,y)
@@ -60,8 +147,10 @@ func put(node: Control,x,y,w,h):
     return node
 
 func block(x,y,w,h,tint):
+    if w>=60 and h>=40 and not (x==0 and y==0):
+        return card(x,y,w,h,tint)
     var node = ColorRect.new()
-    node.color = Color(tint)
+    node.color = neutral(tint) if not Color(tint).is_equal_approx(Color("8cc4ff")) else Color(tint)
     node.mouse_filter = Control.MOUSE_FILTER_IGNORE
     return put(node,x,y,w,h)
 
@@ -69,6 +158,9 @@ func label_at(x,y,w,txt,px=15,col=FG):
     var lbl = Label.new()
     lbl.text = txt
     lbl.add_theme_font_size_override("font_size",px)
+    if px>=28: lbl.add_theme_font_override("font",font("display"))
+    elif px>=17: lbl.add_theme_font_override("font",font("heading"))
+    else: lbl.add_theme_font_override("font",font("body"))
     lbl.add_theme_color_override("font_color",col)
     lbl.clip_text = true
     lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -77,12 +169,28 @@ func label_at(x,y,w,txt,px=15,col=FG):
 func skin(b,primary=false):
     b.focus_mode = Control.FOCUS_NONE
     b.add_theme_font_size_override("font_size",15)
-    b.add_theme_color_override("font_color",Color("0c2330") if primary else FG)
-    b.add_theme_color_override("font_hover_color",Color("0c2330") if primary else Color.WHITE)
-    b.add_theme_stylebox_override("normal",style("57e4ca" if primary else "20364a", "57e4ca" if primary else "365065"))
-    b.add_theme_stylebox_override("hover",style("82f5df" if primary else "33516a"))
-    b.add_theme_stylebox_override("pressed",style("17685f"))
-    b.add_theme_stylebox_override("disabled",style("182b39"))
+    b.add_theme_font_override("font",font("heading") if primary else font("body"))
+    var ink := Color.WHITE if primary else FG
+    b.add_theme_color_override("font_color",ink)
+    b.add_theme_color_override("font_hover_color",ink if primary else Color.WHITE)
+    b.add_theme_color_override("font_pressed_color",ink if primary else Color.WHITE)
+    b.add_theme_stylebox_override("normal",style("2f6db5" if primary else "262a30", "2f6db5" if primary else "3a3f47"))
+    b.add_theme_stylebox_override("hover",style("3a7bc8" if primary else "30353c", "3a7bc8" if primary else "5a616b"))
+    b.add_theme_stylebox_override("pressed",style("285e9e" if primary else "1d2025", "285e9e" if primary else "5a616b"))
+    b.add_theme_stylebox_override("disabled",style("1d2025","2a2e35"))
+    b.add_theme_color_override("font_disabled_color",Color("5d7286"))
+    # Press feedback: 0.97 on press, back on release. Pivot stays centred.
+    b.resized.connect(func(): b.pivot_offset = b.size/2.0)
+    b.button_down.connect(func(): press(b,0.97,0.1))
+    b.button_up.connect(func(): press(b,1.0,0.16))
+
+func press(b: Control, to: float, seconds: float):
+    if b.has_meta("press_tween"):
+        var old: Tween = b.get_meta("press_tween")
+        if old and old.is_valid(): old.kill()
+    var t := b.create_tween().set_trans(Tween.TRANS_QUINT).set_ease(Tween.EASE_OUT)
+    t.tween_property(b,"scale",Vector2.ONE*to,seconds)
+    b.set_meta("press_tween",t)
 
 func button(x,y,w,txt,cb,primary=false):
     var b = Button.new()
@@ -98,6 +206,16 @@ func pick(x,y,w,items,index,cb):
     b.clip_text = true
     for item in items: b.add_item(str(item))
     b.select(index)
+    # Dropdown list in the same material as the panels.
+    var menu: PopupMenu = b.get_popup()
+    var sheet: StyleBoxFlat = style("1d2025","3a3f47")
+    sheet.set_content_margin_all(6)
+    menu.add_theme_stylebox_override("panel",sheet)
+    menu.add_theme_stylebox_override("hover",style("2f6db5"))
+    menu.add_theme_color_override("font_color",FG)
+    menu.add_theme_color_override("font_hover_color",Color.WHITE)
+    menu.add_theme_font_size_override("font_size",15)
+    menu.add_theme_constant_override("v_separation",8)
     b.item_selected.connect(cb)
     return put(b,x,y,w,38)
 
@@ -108,9 +226,9 @@ func slider(x,y,w,c,key,lo,hi):
     bar.max_value = hi
     bar.step = 1
     bar.value = c[key]
-    bar.add_theme_stylebox_override("slider",style("31495b"))
-    bar.add_theme_stylebox_override("grabber_area",style("46c9b6"))
-    bar.add_theme_stylebox_override("grabber_area_highlight",style("78e6d3"))
+    bar.add_theme_stylebox_override("slider",style("3a3f47"))
+    bar.add_theme_stylebox_override("grabber_area",style("2f6db5"))
+    bar.add_theme_stylebox_override("grabber_area_highlight",style("3a7bc8"))
     for part in ["slider","grabber_area","grabber_area_highlight"]:
         var track = bar.get_theme_stylebox(part)
         track.content_margin_top=2
@@ -157,25 +275,24 @@ func build():
     device_list = radio.devices.keys()
     var local = selected in radio.LOCAL
     block(0,0,1280,720,"0b1826")
-    block(46,33,4,51,"57e4ca")
     label_at(66,28,490,"Flight controls",30)
-    label_at(67,66,800,"RC FLIGHT     /     INPUT SETUP     •     SIMULATION PAUSED",13,TEAL)
+    label_at(67,66,800,"Input setup. Paused.",14,SOFT)
     button(930,39,142,"Defaults",func(): draft=radio.defaults(selected); build())
     button(1084,39,150,"Cancel   Esc",func(): close_setup.emit(false))
-    label_at(46,104,500,"INPUT DEVICE",13,SOFT)
+    label_at(46,104,500,"Input device",14,SOFT)
     var names = []
     for id in device_list:
         var prefix = "USB  /  " if id.begins_with("usb") else ("Gamepad  /  " if id.begins_with("pad") else "")
         names.append(prefix+radio.devices[id].name)
     pick(46,130,405,names,device_list.find(selected),func(i): choose(device_list[i]))
     if not local:
-        label_at(468,104,350,"STICK PRESET",13,SOFT)
+        label_at(468,104,350,"Stick preset",14,SOFT)
         pick(468,130,245,["Mode 1  ·  Right power","Mode 2  ·  Left power"],draft.layout-1,
             func(i): draft=radio.defaults(selected,i+1); build())
         cal_button = button(730,130,240,"Calibrate travel",calibrate)
         cal_button.tooltip_text = "Center roll, pitch and yaw. Set throttle to idle, then click to begin."
     else:
-        label_at(473,107,520,"QUICK SWITCH",13,SOFT)
+        label_at(473,107,520,"Quick switch",14,SOFT)
         label_at(473,137,530,"K   Keyboard        J   Mouse        G   Gamepad",16)
     button(989,130,245,"Preview   /   "+("High rates" if preview_high else "Low rates"),toggle_preview)
     block(46,193,1188,274,"102436")
@@ -190,7 +307,7 @@ func build():
         var reading = label_at(146,y+6,64,"0%",14,TEAL)
         reading.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
         block(64,y+37,145,5,"304658")
-        var meter = block(64,y+37,0,5,"57e4ca")
+        var meter = block(64,y+37,0,5,"8cc4ff")
         rows.append([reading,meter])
         if local:
             var desc = ["A   /   D","↑   /   ↓","Q   /   E","W   /   S"]
@@ -217,12 +334,12 @@ func build():
     if not local:
         switches(46,"RESET SWITCH","reset")
         switches(234,"DUAL RATES","rate")
-        label_at(422,484,212,"THROTTLE IDLE",13,SOFT)
+        label_at(422,484,212,"Throttle idle",14,SOFT)
         pick(422,509,191,["At endpoint","At center"],int(draft.center_idle),func(i): draft.center_idle=(i==1))
         label_at(640,491,580,"Center steering and set throttle to idle before calibration.",16)
         label_at(640,520,590,"Pull back to lift the nose. Hover over an input to see its limits.",14,SOFT)
     else:
-        label_at(46,484,650,"TRY THE CONTROLS",13,TEAL)
+        label_at(46,484,650,"Try the controls",17,FG)
         label_at(46,512,1100,"Hold the flight keys to preview output. F toggles rates during flight. Shift temporarily selects high rates.",16)
         label_at(46,541,1100,"Drag here to test the mouse. Release to center. Scroll during flight to change power." if selected=="mouse" else "Choose Mouse + keyboard for drag steering, or connect a controller to map its axes.",15,SOFT)
     block(46,601,1188,1,"304459")
