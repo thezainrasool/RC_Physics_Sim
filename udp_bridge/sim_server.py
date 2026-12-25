@@ -15,6 +15,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "builder"))
+# Explicit, so imports work even when PYTHONSAFEPATH stops Python adding them.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(ROOT))
 from flight import Pilot
 if __package__:
     from .conditions import FIELD, settings, wind_at, drag_factor, impact

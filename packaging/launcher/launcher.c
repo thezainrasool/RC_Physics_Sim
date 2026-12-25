@@ -71,9 +71,9 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE prev, PWSTR cmd, int show) {
              L"and start the exe from there, not from inside the zip.");
         return 1;
     }
-    size_t len = wcslen(python) + wcslen(script) + wcslen(passthrough()) + 16;
+    size_t len = wcslen(python) + wcslen(script) + wcslen(passthrough()) + 24;
     wchar_t *line = (wchar_t *)HeapAlloc(GetProcessHeap(), 0, len * sizeof(wchar_t));
-    swprintf(line, len, L"\"%ls\" \"%ls\" %ls", python, script, passthrough());
+    swprintf(line, len, L"\"%ls\" -E -s \"%ls\" %ls", python, script, passthrough());
     SetEnvironmentVariableW(L"PYTHONNOUSERSITE", L"1");
     SetEnvironmentVariableW(L"PYTHONIOENCODING", L"utf-8");
     STARTUPINFOW si = {0};

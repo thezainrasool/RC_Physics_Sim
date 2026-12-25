@@ -9,6 +9,13 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+# Do not rely on Python putting the script folder on sys.path: PYTHONSAFEPATH
+# or another Python's environment on the user's PC can switch that off.
+sys.path.insert(0, str(ROOT))
+# The standalone bundle carries its own Python; keep it isolated from any
+# PYTHON* variables or user site-packages of other installs on the machine.
+BUNDLED = (ROOT / "runtime" / "python").is_dir()
+ISOLATE = ["-E", "-s"] if BUNDLED else []
 
 
 def quiet_streams():
@@ -48,8 +55,10 @@ def main():
     try:
         from udp_bridge.sim_server import CASES, available
     except ImportError as exc:
+        hints = {k: v for k, v in os.environ.items() if k.startswith("PYTHON")}
         sys.exit(
             f"{exc}\nInstall the runtime with python -m pip install -r requirements-runtime.txt"
+            f"\n[python {sys.executable}; path {sys.path[:3]}; env {hints}]"
         )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--aircraft", choices=available(), default=None,
@@ -98,7 +107,7 @@ def main():
         parser.error("Use --headless with --smoke, --mouse-test or --verify-demos")
     env = dict(os.environ, JSBSIM_DEBUG="0", OPENBLAS_NUM_THREADS="1")
     host = subprocess.Popen(
-        [sys.executable, "-u", "udp_bridge/sim_server.py", "--aircraft", args.aircraft or "aeroscout_s2",
+        [sys.executable, *ISOLATE, "-u", str(ROOT / "udp_bridge" / "sim_server.py"), "--aircraft", args.aircraft or "aeroscout_s2",
          *(["--lockstep"] if args.record else [])],
         cwd=ROOT,
         stdout=subprocess.PIPE,

@@ -167,7 +167,7 @@ def build(target, out):
         (dest / "Start with console (troubleshooting).cmd").write_text(
             '@echo off\r\ncd /d "%~dp0"\r\n'
             'set "PYTHONNOUSERSITE=1"\r\n'
-            '"%~dp0runtime\\python\\python.exe" "%~dp0run_sim.py" %*\r\n'
+            '"%~dp0runtime\\python\\python.exe" -E -s "%~dp0run_sim.py" %*\r\n'
             'pause\r\n'
         )
     else:
@@ -175,7 +175,7 @@ def build(target, out):
         sh.write_text(
             '#!/bin/sh\ncd "$(dirname "$0")/app"\nexport PYTHONNOUSERSITE=1\n'
             f'export GODOT_BIN="$PWD/runtime/godot/{t["godot"]}"\n'
-            'exec ./runtime/python/bin/python3 run_sim.py "$@"\n'
+            'exec ./runtime/python/bin/python3 -E -s run_sim.py "$@"\n'
         )
         sh.chmod(0o755)
     (dest / "VERSION.txt").write_text(f"RC Flight Simulator {VERSION} ({target})\n")
