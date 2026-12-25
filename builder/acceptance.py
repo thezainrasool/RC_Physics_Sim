@@ -25,6 +25,12 @@ def audit():
             results[f"{key} vs {ref['panels']} panels"] = gap < 2
     for key, row in read(v / "rascal.json")["raw"].items():
         results["Rascal " + key] = abs(row["error_pct"]) <= 20
+    checks = v / "flight-checks.json"
+    if checks.exists():
+        for name, group in read(checks).items():
+            for key, row in group.items():
+                if row.get("passed") is not None:
+                    results[f"Check {name} {key}"] = row["passed"]
     flights = read(d / "flights/results.json")
     for key in ["takeoff", "landing", "cruise", "loop", "barrel_roll"]:
         results["AeroScout " + key] = flights.get(key, {}).get("passed", False)

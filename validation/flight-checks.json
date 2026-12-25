@@ -1,0 +1,80 @@
+{
+  "aeroscout_s2": {
+    "hands_off": {
+      "passed": true,
+      "start_speed": 14.152217825344195,
+      "start_height": 30.001178195139087,
+      "commands": [
+        0.0026281575533809677,
+        -0.021306395386759748,
+        0.00027328792944850133,
+        0.07478610741192032
+      ],
+      "worst_height_m": 0.06998594890542975,
+      "worst_speed_mps": 0.051638530898493684,
+      "worst_bank_deg": 0.05001120182281777
+    },
+    "full_up_stall": {
+      "passed": true,
+      "peak_alpha_deg": 43.82985875053553,
+      "stall_alpha_deg": 14.0,
+      "min_speed_mps": 4.206260453929712,
+      "stall_estimate_mps": 6.841479063163002
+    },
+    "adverse_yaw": {
+      "passed": true,
+      "mean_yaw_rate_dps": -0.016632668483496788,
+      "peak_roll_rate_dps": 493.2734312776405
+    },
+    "roll_power": {
+      "passed": true,
+      "tau": 0.5863345242389039,
+      "Cl_da_ideal": 0.439924740107213,
+      "Cl_da_with_viscous": 0.3519397920857704,
+      "Cl_da_generated_secant": 0.43857315709636485,
+      "Clp": -0.4349721883303223,
+      "steady_roll_dps_ideal": 591.1296610512964,
+      "steady_roll_dps_viscous": 472.90372884103715,
+      "steady_roll_dps_generated": 589.3135303947422
+    }
+  },
+  "rascal": {
+    "hands_off": {
+      "passed": true,
+      "start_speed": 13.986002401857956,
+      "start_height": 29.98644165941197,
+      "commands": [
+        0.010653938627959407,
+        -0.08433266290051387,
+        0.0007656332947048204,
+        0.09144274532832486
+      ],
+      "worst_height_m": 1.75823903571035,
+      "worst_speed_mps": 0.9659344597752675,
+      "worst_bank_deg": 1.0879077513040998
+    },
+    "full_up_stall": {
+      "passed": true,
+      "peak_alpha_deg": 70.16402093628577,
+      "stall_alpha_deg": 15.0,
+      "min_speed_mps": 5.624631424990189,
+      "stall_estimate_mps": 9.10777014311888
+    },
+    "adverse_yaw": {
+      "passed": true,
+      "mean_yaw_rate_dps": -2.3850546848843672,
+      "peak_roll_rate_dps": 133.6643240036118
+    },
+    "roll_power": {
+      "passed": true,
+      "tau": 0.5745185111187954,
+      "Cl_da_ideal": 0.3921128567221486,
+      "Cl_da_with_viscous": 0.31369028537771887,
+      "Cl_da_generated_secant": 0.36963574052084447,
+      "Clp": -0.5169998545474206,
+      "steady_roll_dps_ideal": 173.72976556907486,
+      "steady_roll_dps_viscous": 138.98381245525988,
+      "steady_roll_dps_generated": 163.77104051995346
+    }
+  }
+}
