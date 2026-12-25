@@ -1,0 +1,20 @@
+Third-party software in this bundle
+===================================
+
+Godot Engine 4.8 ........ MIT licence. Full text and the licences of the
+                          libraries compiled into the engine:
+                          https://godotengine.org/license
+CPython 3.12 ............ Python Software Foundation License
+                          (python-build-standalone build by Astral, see
+                          runtime/python for bundled licence files)
+JSBSim .................. LGPL-2.1. Dynamically loaded Python extension; it may
+                          be replaced with another build of the same version.
+                          Source: https://github.com/JSBSim-Team/jsbsim
+NumPy ................... BSD-3-Clause
+PyYAML .................. MIT
+pygame-ce ............... LGPL-2.1, bundles SDL2 (zlib licence). Dynamically
+                          loaded; source: https://github.com/pygame-community/pygame-ce
+
+Licence texts for the Python packages are in their *.dist-info folders under
+runtime/python. The project itself has no licence file yet; the owner must
+choose one before public distribution.

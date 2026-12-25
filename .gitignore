@@ -13,3 +13,5 @@ Thumbs.db
 /designs/
 /aircraft/studio_*/
 /godot/jsbsim_root/aircraft/studio_*/
+dist/
+packaging/.cache/

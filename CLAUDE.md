@@ -4,7 +4,7 @@
 
 **Goal** · Let someone design an RC aircraft, inspect the engineering estimates, generate matching geometry and flight dynamics, and fly it interactively. Keep all sample choices editable. The user primarily flies with keyboard and mouse, sometimes an Xbox controller. They use a Mac with Apple Silicon. Windows remains the original distribution target.
 
-**First task when asked to start v0.8** · Reproduce the smoke test, then implement the hangar and pause flow in small steps. Leave reference physics unchanged during interface work. See the acceptance gates below. This document records plans, not authorization to release or publish anything.
+**Status** · v1.0 code complete (see the stage table and docs/RELEASE.md). Open before release: native Windows test of the bundle, physical controller and radio tests, a licence, and the owner's decision on the Rascal roll gate. Reproduce the smoke test before any change. Leave reference physics unchanged during interface work. This document records plans, not authorization to release or publish anything.
 
 ## Read selectively
 
@@ -46,6 +46,9 @@ PowerShell equivalents for setup are `py -3.12 -m venv .venv`, `.\.venv\Scripts\
 | v0.6 | Added field landmarks, windsock, five weather presets, adjustable atmospheric inputs, optional ground effect, four viewing positions, zoom, camera smoothing and impact handling. Calm reference preserves earlier trajectories. |
 | v0.7 | Added browser-based Flight Studio, saved copies, custom sections, mass/balance editor, generated 3D preview, engineering charts, reports and Build & Fly. A 1.13 m span variant produced a 6.73 m/s estimated stall versus 6.84 m/s at 1.095 m. A separate 1.12 m variant flew through the browser launch path. |
 | v0.7.1 | Physics fix. NeuralFoil sections at Ncrit 9 carry a low-Re laminar-bubble kink near zero local alpha (2D slope up to ~1.8 × 2π on thin tails). AeroBuildup carried it into whole-aircraft CL and Cm and doubled the Rascal's near-zero static margin (29.8% vs 16.7% MAC coupled VLM). Lifting-surface CL and Cm now come from the coupled VLM below 4° and hand back to the sectional model by 10°. The fuselage increment stays AeroBuildup's, and the drag polar is shifted by the induced-drag change. Rascal trim error went from −41.3% to −20.0%, and all five AeroScout demos still pass with re-recorded live end states. Added tests/test_linear_core.py and builder/roll_check.py. |
+| v0.8 | Hangar and pause menu on Esc/H (godot/scripts/hangar.gd), persisted sound and graphics settings (settings.gd), procedural motor and wind audio (audio.gd), and HUD cues for low airspeed and link loss. Flight statistics in simulation time with end-event classes (udp_bridge/stats.py). Replay was **dropped by owner decision**. |
+| v0.9 | builder/flight_checks.py: hands-off trim, full-up stall, adverse yaw and roll power for both references, all passing and audited by acceptance.py. Host costs about 35 µs per step. |
+| v1.0 | packaging/build_bundle.py builds standalone Windows and Linux bundles (Python 3.12 + runtime wheels + Godot 4.8; 109 and 126 MB zipped). The Linux bundle passed smoke and all five demos in a clean environment. The Windows bundle is cross-built and still untested on Windows. See docs/RELEASE.md. |
 
 **Original acceptance gates** · M0 chose the UDP fallback. Transmitter visibility and the M1 hands-on Rascal circuit remain unverified. M2 generation works. M3 integration works with two outstanding validation misses. M4 is partially implemented. M5 export remains open. Treat the original brief as intent and keep these gaps visible even though the version sequence advanced.
 
@@ -76,6 +79,8 @@ The separate command `python builder/acceptance.py` audits stored artifacts. **E
 Reference inertia alone yielded ~149.74°/s. Also substituting the aileron moment slope gave ~50.73°/s. Substituting the pitch law then gave ~32.92 m/s trim. These are diagnostic substitutions only. Investigate control effectiveness, pitch moment and neutral point before tuning mass. Keep reference-only coefficients out of the general solver. [Validation procedure](docs/VALIDATION.md) covers convergence, sensitivity, optional XFOIL, network-dependent benchmarking and evidence regeneration.
 
 ## Remaining roadmap and proposed acceptance gates
+
+> **Implemented 2026-12-22** as described in the stage table. These sections are the original plan. Items still open: hardware and native-platform tests, measured AeroScout data, the Rascal gate decision, the licence, a macOS bundle and smaller Godot export templates. Recording and replay were deliberately not built.
 
 ### v0.8a — interface, field audio and settings
 
@@ -110,6 +115,9 @@ Reference inertia alone yielded ~149.74°/s. Also substituting the aileron momen
 | Controls | `godot --headless --path godot --script res://check_controls.gd`, `python run_sim.py --headless --mouse-test`, Linux SDL virtual device via `python tests/virtual_radio.py`. |
 | Weather | `godot --headless --path godot --script res://check_conditions.gd` then `python tests/weather_link.py`. |
 | Field rendering | With display and render dependencies, run `python tests/render_field.py field-check` then `python tests/check_field.py field-check`. Inspect frame 206. Use the full reel for flash checks. |
+| Hangar, settings, audio | `godot --headless --audio-driver Dummy --path godot --script res://check_hangar.gd` |
+| Flight checks | `python builder/flight_checks.py` then `python builder/acceptance.py` |
+| Bundles | `python -m pytest -q tests/test_bundle.py`, then `python packaging/build_bundle.py --target linux`, extract it to an empty folder and run `./rc-flight-sim.sh --headless --smoke` and `--verify-demos` |
 | Studio | `python -m pytest -q tests/test_designer.py`, then manually test import, invalid balance, duplicate, save/reopen, preview, all section plots, failed rebuild and launch. Browser checks are separate from pytest. |
 
 For calm reference, live takeoff ends after 720 steps at ~12.57 m AGL (v0.7.1). The five demos span 9,720 steps. CSV rows are pre-step, so the last live sample is one step later. On landing, CG rests ~0.14 m above ground. See [recorded end states](docs/LIVE-FLIGHT.md) before changing tolerances.

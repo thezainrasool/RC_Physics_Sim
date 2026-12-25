@@ -1,6 +1,6 @@
 # Flying field · v0.6
 
-Press **F2** or click the lower half of the top-center display. Opening this panel pauses the simulator. **Apply & restart** starts the selected flight again with the new weather. To keep the current flight, press Esc and then P. A new launch defaults to Calm reference. The active settings persist across resets, camera changes, aircraft changes and demonstrations within the session.
+Press **F2** or click the lower half of the top-center display. Opening this panel pauses the simulator. **Apply & restart** starts the selected flight again with the new weather. To keep the current flight, press Esc and then P. (Outside this panel, Esc opens the hangar since v0.8.) A new launch defaults to Calm reference. The active settings persist across resets, camera changes, aircraft changes and demonstrations within the session.
 
 ![Field settings](Weather.png)
 

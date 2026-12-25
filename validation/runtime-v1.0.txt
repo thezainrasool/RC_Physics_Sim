@@ -1,0 +1,46 @@
+v1.0 runtime record (2026-12-22, Linux x86_64, Python 3.12, Godot 4.8 headless)
+69 passed in 32.68s
+godot check_controls exit 0
+godot check_conditions exit 0
+godot check_hangar exit 0
+godot check_input exit 0
+weather_link exit 0
+[--smoke] PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+[--smoke --aircraft rascal] PASS / rascal / orientation, CG, controls, pause, reset, takeoff, handover
+[--smoke --fps 30] PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+[--smoke --fps 120] PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+[--mouse-test] PASS / manual mouse takeoff, pitch, roll, release, keyboard handover. Peak AGL 6.93629488731276 m
+[--verify-demos] PASS / all five live AeroScout cases
+PASS aeroscout_s2 hands_off
+PASS aeroscout_s2 full_up_stall
+PASS aeroscout_s2 adverse_yaw
+PASS aeroscout_s2 roll_power
+PASS rascal hands_off
+PASS rascal full_up_stall
+PASS rascal adverse_yaw
+PASS rascal roll_power
+PASS Clp vs 5760 panels
+PASS Clp vs 7290 panels
+PASS Cmq vs 5760 panels
+PASS Cmq vs 7290 panels
+PASS Cnr vs 5760 panels
+PASS Cnr vs 7290 panels
+PASS Rascal stall_mps
+MISS Rascal neutral_trim_mps
+MISS Rascal peak_roll_dps
+PASS Check aeroscout_s2 hands_off
+PASS Check aeroscout_s2 full_up_stall
+PASS Check aeroscout_s2 adverse_yaw
+PASS Check aeroscout_s2 roll_power
+PASS Check rascal hands_off
+PASS Check rascal full_up_stall
+PASS Check rascal adverse_yaw
+PASS Check rascal roll_power
+PASS AeroScout takeoff
+PASS AeroScout landing
+PASS AeroScout cruise
+PASS AeroScout loop
+PASS AeroScout barrel_roll
+acceptance exit 1 (expected 1: two Rascal reference gates, see docs/RELEASE.md)
+Bundle: Linux bundle extracted to an empty folder passed smoke (both aircraft) and all five demos with PATH=/usr/bin:/bin. Windows bundle built, not run.
+Skipped: field render checks (no display), physical controllers, native Windows/macOS.

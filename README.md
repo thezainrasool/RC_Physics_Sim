@@ -1,4 +1,6 @@
-# RC Flight Simulator · v0.7
+# RC Flight Simulator · v1.0
+
+**Just want to fly?** Download the standalone bundle for your platform, extract it to a writable folder and run *RC Flight Simulator.cmd* (Windows) or *rc-flight-sim.sh* (Linux). No Python or Godot install is needed. See [release notes](docs/RELEASE.md) for what changed since v0.7 and how bundles are built. The sections below describe the full source install with Flight Studio.
 
 ## Flight Studio
 
@@ -87,9 +89,9 @@ python run_sim.py
 | Space | Take over a running demo without resetting the aircraft |
 | P / R | Pause or resume / restart the current mode |
 | M / Tab | Return to manual start / cycle aircraft and reset |
-| Esc | Quit and close the physics process |
+| Esc / H | Open the hangar: aircraft, start case, weather, sound, graphics, flight summary, Quit |
 
-The HUD shows true airspeed, CG height above ground, angle of attack, throttle, propeller RPM, horizontal distance from the start and simulation time. High angle of attack is flagged at the positive lift peak from the generated performance report. Press P to resume after switching windows. If the app is waiting for JSBSim, close duplicate instances and use the launcher to start both processes. Keep local UDP ports 5005 and 5006 available.
+The hangar pauses the flight and never changes throttle. Esc in the hangar returns to the paused flight; press P to resume. Sound and graphics settings are saved to Godot's user data folder in settings.cfg. A LOW AIRSPEED cue appears in flight below 1.2 × the estimated stall speed. The HUD shows true airspeed, CG height above ground, angle of attack, throttle, propeller RPM, horizontal distance from the start and simulation time. High angle of attack is flagged at the positive lift peak from the generated performance report. Press P to resume after switching windows. If the app is waiting for JSBSim, close duplicate instances and use the launcher to start both processes. Keep local UDP ports 5005 and 5006 available.
 
 ## Choose a model or case at launch
 
