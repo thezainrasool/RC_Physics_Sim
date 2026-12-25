@@ -1,13 +1,13 @@
-aeroscout_s2  |  v0.3   •   sea level, preliminary
+aeroscout_s2  |  v0.7   •   sea level, preliminary
 Wing section naca2412
 Mass 0.788 kg   Area 0.22174 m²   MAC 0.20424 m
 CG 25.00% MAC, 64.64 mm aft of root LE
 VLM 3240 panels (30 × 12 per section)
 Clp -0.43497   Cmq -10.22852   Cnr -0.10741
 Estimated stall 6.84 m/s at 14.0 deg, CLmax 1.216
-Static margin near zero alpha 15.4% MAC (VLM alone 17.3%)
-Best clean L/D 12.49 at 11.71 m/s
-Approximate trim at 14.00 m/s, alpha -0.92 deg, elevator 0.04 deg
+Static margin near zero alpha 14.4% MAC (VLM alone 17.3%)
+Best clean L/D 11.95 at 11.91 m/s
+Approximate trim at 14.00 m/s, alpha 0.72 deg, elevator -0.50 deg
 Trim includes axial thrust offset, without checking available power.
 Stall and best glide use neutral controls. Post-stall forces are approximate.
 Balanced battery x = 0.14302 m

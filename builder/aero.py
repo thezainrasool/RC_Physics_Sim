@@ -4,6 +4,10 @@ import vlm
 from geometry import BODY_PROFILE, airfoil, station
 from schema import surfaces
 
+# Attached-flow range (deg) where the coupled VLM supplies lifting-surface
+# CL and Cm. Smoothstep hand-off to the sectional model ends at the upper bound.
+LINEAR_CORE_DEG = (4.0, 10.0)
+
 
 def airplane(p, m, controls=None):
     wings = []
@@ -80,7 +84,22 @@ def sweep(p, m, v):
     rad = np.radians(a)
     t = np.clip((abs(a) - 15) / 5, 0, 1)
     blend = t * t * (3 - 2 * t)
+    # v0.7.1: in attached flow, lifting-surface CL and Cm come from the coupled
+    # VLM (3D slope, downwash). Strip NeuralFoil sections at Ncrit 9 carry a
+    # low-Re laminar-bubble kink near zero local alpha (2D slope up to ~1.8x
+    # 2*pi on thin tails), which inflated whole-aircraft pitch stiffness
+    # (29.8% vs 16.7% MAC on the Rascal). The fuselage increment stays
+    # AeroBuildup's. Hand back to the sectional model before stall.
+    lo, hi = LINEAR_CORE_DEG
+    u = np.clip((abs(a) - lo) / (hi - lo), 0, 1)
+    core = 1 - u * u * (3 - 2 * u)
+    bare = airplane(p, m)
+    bare.fuselages = []
+    no_body = evaluate(
+        bare, velocity=np.repeat(speeds, len(a)), alpha=np.tile(a, len(speeds))
+    )
     tables = {}
+    sectional_cl = blended_cl = None
     for key, plate in dict(
         CL=np.sin(2 * rad),
         CD=2 * np.sin(rad) ** 2,
@@ -88,11 +107,23 @@ def sweep(p, m, v):
     ).items():
         y = result[key].reshape(len(speeds), -1)
         if key != "CD":
+            body = y - no_body[key].reshape(len(speeds), -1)
             offset, slope = [
                 coupled[key + "_" + q] - isolated[key + "_" + q]
                 for q in ["zero", "alpha"]
             ]
             y = y + offset + slope * 0.2 * np.tanh(rad / 0.2)
+            linear = coupled[key + "_zero"] + coupled[key + "_alpha"] * rad + body
+            if key == "CL":
+                sectional_cl = y
+            y = core * linear + (1 - core) * y
+            if key == "CL":
+                blended_cl = y
+        else:
+            # Keep the drag polar consistent with the replaced lift: move the
+            # induced part by (CL_new^2 - CL_old^2)/(pi e AR), e = 0.8 as for yaw.
+            ar = m["span"] ** 2 / m["area"]
+            y = y + (blended_cl**2 - sectional_cl**2) / (np.pi * 0.8 * ar)
         tables[key] = (1 - blend) * y + blend * plate
     for key in tables:
         result[key] = tables[key][idx]

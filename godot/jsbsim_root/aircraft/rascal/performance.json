@@ -1,11 +1,11 @@
 {
-  "stall_mps": 9.107770143118882,
+  "stall_mps": 9.10777014311888,
   "alpha_peak_deg": 15.0,
-  "CL_max": 1.2926071982113898,
-  "static_margin_pct": 29.81084599768134,
-  "best_ld": 18.384830181120854,
-  "glide_mps": 15.536017726849646,
-  "cruise_mps": 14,
-  "trim_alpha_deg": 2.7237008967353113,
-  "trim_elevator_deg": -2.2199847080827784
+  "CL_max": 1.2926071982113905,
+  "static_margin_pct": 13.333537465589323,
+  "best_ld": 17.713525875926553,
+  "glide_mps": 15.935515111148234,
+  "cruise_mps": 14.0,
+  "trim_alpha_deg": 4.062464126506397,
+  "trim_elevator_deg": -1.4866181663961553
 }

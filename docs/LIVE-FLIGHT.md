@@ -13,19 +13,19 @@ python run_sim.py --headless --smoke --aircraft rascal
 python run_sim.py --headless --verify-demos
 ```
 
-The short check injects key events through the flight input handler. It checks axes, mesh placement relative to the CG, opposite aileron deflections, elevator and rudder response, propeller motion, pause and resume, a stationary reset, takeoff, transfer from cruise to manual flight and switching to the other installed aircraft. The two AeroScout frame caps both yielded 720 takeoff steps, 12.7323 m AGL and 64.4124 m forward travel. These headless caps test timing independence. They do not measure graphics throughput on a user's computer.
+The short check injects key events through the flight input handler. It checks axes, mesh placement relative to the CG, opposite aileron deflections, elevator and rudder response, propeller motion, pause and resume, a stationary reset, takeoff, transfer from cruise to manual flight and switching to the other installed aircraft. The two AeroScout frame caps both yielded 720 takeoff steps, 12.5716 m AGL and 64.7677 m forward travel (v0.7.1 aerodynamics). These headless caps test timing independence. They do not measure graphics throughput on a user's computer.
 
 The longer check advances all five reference demonstrations through the live link and checks elapsed time, end state and continuity. It verifies landing contact and checks that the aircraft in Godot actually turns upside down in both aerobatic cases.
 
 | AeroScout case | Steps | Simulated seconds | Final AGL in m | Final true airspeed in m/s |
 |---|---:|---:|---:|---:|
-| Takeoff | 720 | 6 | 12.73 | 21.55 |
-| Cruise | 2,160 | 18 | 29.92 | 14.15 |
+| Takeoff | 720 | 6 | 12.57 | 21.64 |
+| Cruise | 2,160 | 18 | 29.93 | 14.13 |
 | Landing and rollout | 4,920 | 41 | 0.14 | 0.00 |
-| Loop | 720 | 6 | 34.96 | 21.96 |
-| Barrel roll | 1,200 | 10 | 34.94 | 18.37 |
+| Loop | 720 | 6 | 35.05 | 21.94 |
+| Barrel roll | 1,200 | 10 | 34.96 | 18.43 |
 
-The last airborne landing sample precedes touchdown at about 5.03 seconds. The end height is the CG above the runway when resting on the wheels. The cruise pilot holds all four commands constant from 8 seconds onward. The scripted cases are independent initial conditions using a shared feedback pilot in builder/flight.py. The simulator reads no recorded trajectories to fly them.
+The last airborne landing sample precedes touchdown at about 4.92 seconds. The end height is the CG above the runway when resting on the wheels. The cruise pilot holds all four commands constant from 8 seconds onward. The scripted cases are independent initial conditions using a shared feedback pilot in builder/flight.py. The simulator reads no recorded trajectories to fly them.
 
 ## Numerical and link tests
 
@@ -34,7 +34,7 @@ python -m pip install "./builder[test]"
 python -m pytest -q builder tests
 ```
 
-The runtime tests compare all 9,720 time-aligned reference rows with their JSBSim equivalents for speed, height, angle of attack, RPM and the four pilot commands. Offline CSVs log the state immediately before each integration step. The final live state includes the last step. For example, the takeoff CSV ends at 5.99167 s and 12.6923 m. The live test ends at 6 s and 12.7323 m. The network test sends reordered packets, interrupts the stream, checks the freeze, resumes it, then resets the aircraft. Use an unmodified copy of the included AeroScout data when running regression checks.
+The runtime tests compare all 9,720 time-aligned reference rows with their JSBSim equivalents for speed, height, angle of attack, RPM and the four pilot commands. Offline CSVs log the state immediately before each integration step. The final live state includes the last step. For example, the takeoff CSV ends at 5.99167 s and 12.5314 m. The live test ends at 6 s and 12.5716 m. The network test sends reordered packets, interrupts the stream, checks the freeze, resumes it, then resets the aircraft. Use an unmodified copy of the included AeroScout data when running regression checks.
 
 ## Data flow and units
 

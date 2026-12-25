@@ -1,11 +1,11 @@
 extends RefCounted
 # Real-time integration checks on the shipped AeroScout fixture.
 const EXPECTED = {
-    "takeoff":[720,12.73231,21.5],
-    "cruise":[2160,29.92116,14.15],
+    "takeoff":[720,12.57158,21.64],
+    "cruise":[2160,29.93044,14.13],
     "landing":[4920,0.13992,0.0],
-    "loop":[720,34.96377,21.96],
-    "barrel_roll":[1200,34.94102,18.37],
+    "loop":[720,35.05025,21.94],
+    "barrel_roll":[1200,34.95505,18.43],
 }
 var index := -1
 var started := 0

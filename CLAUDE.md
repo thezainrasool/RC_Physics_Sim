@@ -45,6 +45,7 @@ PowerShell equivalents for setup are `py -3.12 -m venv .venv`, `.\.venv\Scripts\
 | v0.5 | Added mouse stick, keyboard, gamepad and raw USB input, modes, rates, trim, profiles, calibration and disconnect pause. Keyboard startup and explicit recovery avoid accidental power on reconnect. |
 | v0.6 | Added field landmarks, windsock, five weather presets, adjustable atmospheric inputs, optional ground effect, four viewing positions, zoom, camera smoothing and impact handling. Calm reference preserves earlier trajectories. |
 | v0.7 | Added browser-based Flight Studio, saved copies, custom sections, mass/balance editor, generated 3D preview, engineering charts, reports and Build & Fly. A 1.13 m span variant produced a 6.73 m/s estimated stall versus 6.84 m/s at 1.095 m. A separate 1.12 m variant flew through the browser launch path. |
+| v0.7.1 | Physics fix. NeuralFoil sections at Ncrit 9 carry a low-Re laminar-bubble kink near zero local alpha (2D slope up to ~1.8 × 2π on thin tails). AeroBuildup carried it into whole-aircraft CL and Cm and doubled the Rascal's near-zero static margin (29.8% vs 16.7% MAC coupled VLM). Lifting-surface CL and Cm now come from the coupled VLM below 4° and hand back to the sectional model by 10°. The fuselage increment stays AeroBuildup's, and the drag polar is shifted by the induced-drag change. Rascal trim error went from −41.3% to −20.0%, and all five AeroScout demos still pass with re-recorded live end states. Added tests/test_linear_core.py and builder/roll_check.py. |
 
 **Original acceptance gates** · M0 chose the UDP fallback. Transmitter visibility and the M1 hands-on Rascal circuit remain unverified. M2 generation works. M3 integration works with two outstanding validation misses. M4 is partially implemented. M5 export remains open. Treat the original brief as intent and keep these gaps visible even though the version sequence advanced.
 
@@ -60,15 +61,17 @@ PowerShell equivalents for setup are `py -3.12 -m venv .venv`, `.\.venv\Scripts\
 
 ## Evidence and open physics work
 
-Historical Linux results for v0.7 were **47 pytest passes** on clean extraction, one third-party deprecation warning, 18 section/speed chart combinations and a headless launch from Studio. These establish software behavior. Physical Xbox, RC transmitter, native Windows and macOS testing, and measured AeroScout validation remain open. No installed dependencies or test success should be assumed in a fresh session.
+v0.7.1 on Linux with Godot 4.8: **51 pytest passes**, smoke for both references and all five live demos pass. Historical Linux results for v0.7 were **47 pytest passes** on clean extraction, one third-party deprecation warning, 18 section/speed chart combinations and a headless launch from Studio. These establish software behavior. Physical Xbox, RC transmitter, native Windows and macOS testing, and measured AeroScout validation remain open. No installed dependencies or test success should be assumed in a fresh session.
 
 The separate command `python builder/acceptance.py` audits stored artifacts. **Expected baseline exit is 1** from two Rascal misses. Recompute evidence when physics changes. The 20% threshold compares against a hand-tuned JSBSim model, not measured ground truth.
 
 | Rascal metric | Reference | Generated | Error |
 |---|---:|---:|---:|
 | Stall, m/s | 8.79 | 9.14 | +3.98% |
-| Neutral trim, m/s | 33.53 | 19.68 | −41.32% |
-| Peak roll, °/s | 56.99 | 156.92 | +175.35% |
+| Neutral trim, m/s | 33.53 | 26.82 | −20.01% (v0.7: −41.32%) |
+| Peak roll, °/s | 56.99 | 157.02 | +175.54% |
+
+**v0.7.1 notes.** Trim is now at the 20% line. The rest is dominated by estimated rigging (wing incidence, decalage) in planes/rascal.yaml, which no solver change can settle without measured data. Do not tune the linear-core bounds to cross the line: trim sits where the blend weight is 1, so it is insensitive to them anyway. For roll, `python builder/roll_check.py planes/rascal.yaml aircraft/rascal` gives an independent strip-theory aileron power of 0.39/rad ideal and 0.31/rad with a 0.8 plain-flap factor. The generated secant is 0.37/rad, giving 139–174°/s steady roll at 16 m/s. The ArduPilot reference uses 0.13/rad (about 75°/s steady). The roll miss therefore reflects the hand-tuned reference, not a generated-model defect. Replacing or supplementing this gate with the independent check needs the owner's approval.
 
 Reference inertia alone yielded ~149.74°/s. Also substituting the aileron moment slope gave ~50.73°/s. Substituting the pitch law then gave ~32.92 m/s trim. These are diagnostic substitutions only. Investigate control effectiveness, pitch moment and neutral point before tuning mass. Keep reference-only coefficients out of the general solver. [Validation procedure](docs/VALIDATION.md) covers convergence, sensitivity, optional XFOIL, network-dependent benchmarking and evidence regeneration.
 
@@ -109,6 +112,6 @@ Reference inertia alone yielded ~149.74°/s. Also substituting the aileron momen
 | Field rendering | With display and render dependencies, run `python tests/render_field.py field-check` then `python tests/check_field.py field-check`. Inspect frame 206. Use the full reel for flash checks. |
 | Studio | `python -m pytest -q tests/test_designer.py`, then manually test import, invalid balance, duplicate, save/reopen, preview, all section plots, failed rebuild and launch. Browser checks are separate from pytest. |
 
-For calm reference, live takeoff ends after 720 steps at ~12.73 m AGL. The five demos span 9,720 steps. CSV rows are pre-step, so the last live sample is one step later. On landing, CG rests ~0.14 m above ground. See [recorded end states](docs/LIVE-FLIGHT.md) before changing tolerances.
+For calm reference, live takeoff ends after 720 steps at ~12.57 m AGL (v0.7.1). The five demos span 9,720 steps. CSV rows are pre-step, so the last live sample is one step later. On landing, CG rests ~0.14 m above ground. See [recorded end states](docs/LIVE-FLIGHT.md) before changing tolerances.
 
 At each checkpoint, record the exact commands, platform, observed results, skipped checks and remaining failures. Update this handoff and the relevant focused guide when behavior changes. Keep experimental data separate from tracked golden files.

@@ -1,36 +1,36 @@
 {
   "raw": {
     "stall_mps": {
-      "reference": 8.791428243804546,
-      "generated": 9.140987365885499,
-      "error_pct": 3.976135758456456
+      "reference": 8.791428243804615,
+      "generated": 9.140987365885456,
+      "error_pct": 3.976135758455146
     },
     "neutral_trim_mps": {
-      "reference": 33.53349426366243,
-      "generated": 19.678722686654062,
-      "error_pct": -41.31621795233455
+      "reference": 33.533494263662405,
+      "generated": 26.822611416079972,
+      "error_pct": -20.012477061940082
     },
     "peak_roll_dps": {
       "reference": 56.987879155571704,
-      "generated": 156.91743711905903,
-      "error_pct": 175.3523020056401
+      "generated": 157.02368223137626,
+      "error_pct": 175.53873658417075
     }
   },
   "diagnostics": {
     "reference_inertia": {
-      "stall_mps": 9.140987365885499,
-      "neutral_trim_mps": 19.678722686654062,
-      "peak_roll_dps": 149.73922440278383
+      "stall_mps": 9.140987365885456,
+      "neutral_trim_mps": 26.822611416079972,
+      "peak_roll_dps": 149.90544415275087
     },
     "reference_inertia_and_aileron": {
-      "stall_mps": 9.140987365885499,
-      "neutral_trim_mps": 19.678722686654062,
-      "peak_roll_dps": 50.73172296076304
+      "stall_mps": 9.140987365885456,
+      "neutral_trim_mps": 26.822611416079972,
+      "peak_roll_dps": 50.933140251554605
     },
     "also_reference_pitch_law": {
-      "stall_mps": 9.140987365885387,
-      "neutral_trim_mps": 32.922573959303406,
-      "peak_roll_dps": 50.850820224742044
+      "stall_mps": 9.140987365885598,
+      "neutral_trim_mps": 49.273803044551165,
+      "peak_roll_dps": 51.111409202179274
     }
   }
 }

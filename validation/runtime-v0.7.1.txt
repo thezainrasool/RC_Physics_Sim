@@ -1,0 +1,23 @@
+v0.7.1 runtime record (2026-12-22, Linux, Python 3.12, Godot 4.8 headless)
+51 passed in 27.56s
+PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+PASS / rascal / orientation, CG, controls, pause, reset, takeoff, handover
+PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+PASS / aeroscout_s2 / orientation, CG, controls, pause, reset, takeoff, handover
+PASS / all five live AeroScout cases
+PASS Clp vs 5760 panels
+PASS Clp vs 7290 panels
+PASS Cmq vs 5760 panels
+PASS Cmq vs 7290 panels
+PASS Cnr vs 5760 panels
+PASS Cnr vs 7290 panels
+PASS Rascal stall_mps
+MISS Rascal neutral_trim_mps
+MISS Rascal peak_roll_dps
+PASS AeroScout takeoff
+PASS AeroScout landing
+PASS AeroScout cruise
+PASS AeroScout loop
+PASS AeroScout barrel_roll
+acceptance exit 1 (expected 1: trim -20.01%, roll vs hand-tuned reference)
+Skipped: field render checks (no display), physical controllers, Windows/macOS.

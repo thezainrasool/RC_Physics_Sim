@@ -92,7 +92,7 @@ func test(app):
                 capture(app,"air")
             if not s.done: return
             print("Takeoff ",s.step," steps, AGL ",s.alt_m," m, position ",s.pos)
-            if s.step!=720 or s.pos[2]>-15 or (s.model=="aeroscout_s2" and absf(s.alt_m-12.7323127)>.01):
+            if s.step!=720 or s.pos[2]>-15 or (s.model=="aeroscout_s2" and absf(s.alt_m-12.5715766)>.01):
                 fail(app,"takeoff")
                 return
             key(app,KEY_2)
